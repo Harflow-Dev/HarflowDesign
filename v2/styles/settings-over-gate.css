@@ -1,0 +1,6 @@
+/* Settings beside a runtime gate (states-settings-over-gate.js). Tokens only, so light and dark follow the theme. */
+
+/* The static form of the setup line in the collapsed sidebar: an indicator, not a control. */
+.hd-rail-item--static{cursor:default}
+.hd-rail-item--static:hover{background:transparent;color:var(--text-secondary)}
+.hd-rail-item--static.is-active:hover{background:var(--surface-active);color:var(--text)}

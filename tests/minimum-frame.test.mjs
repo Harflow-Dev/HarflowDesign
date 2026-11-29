@@ -170,12 +170,14 @@ test('no existing template changed: the digests equal those of the base commit a
     // The provisional menu bar popover states and twins, the notification banners and the Settings notification rows (2026-11-23).
     ...HFV2.menuBarStates,
     ...HFV2.notificationStates,
+    // The four provisional Settings states beside a runtime gate (2026-11-29), each derived from approved templates.
+    ...HFV2.settingsOverGateStates,
     // The eleven new provisional composer-edge companions derive from existing task, lane and workflow states.
     ...['task/composer-edge', 'task/composer-edge-end', 'task/composer-edge-short', 'task/composer-edge-minimum', 'task/composer-edge-embedded',
       'parallel-group/composer-edge', 'parallel-group/composer-edge-minimum',
       'workflow-run/composer-edge-parallel', 'workflow-run/composer-edge-parallel-minimum', 'workflow-run/composer-edge-graph', 'workflow-run/composer-edge-graph-minimum']
   ];
-  assert.equal(added.length, 22 + 20 + 24 + 2 + 6 + HFV2.gapStates.length + 8 + 5 + 8 + 28 + 10 + 10 + 6 + 11 + 26 + 19 + 33 + 9);
+  assert.equal(added.length, 22 + 20 + 24 + 2 + 6 + HFV2.gapStates.length + 8 + 5 + 8 + 28 + 10 + 10 + 6 + 11 + 26 + 19 + 33 + 9 + 4);
   assert.equal(HFV2.runQuestionStates.length, 28);
   // app-states/setup is removed with its retired state (owner decision 2026-11-23, O2).
   const removed = ['m04-proposal/centered-starting', 'app-states/setup', 'app-states/engine-error'];
@@ -471,7 +473,8 @@ function sidebarChildren(html) {
 test('every static template with a sidebar has the top, nav, sections and foot structure the rule needs', () => {
   // The pending-launch states carry the sidebar inside the M04 scroll wrapper (approved 2026-11-10), a different shape.
   // The four gates draw the setup line instead of the nav and lists; tests/engine-runtime.test.mjs checks their own shape. The other engine and runtime states keep the shared structure (the refresh note is tolerated below).
-  const keys = Object.keys(HFV2.templates).filter(k => HFV2.templates[k].includes('<aside class="hd-sidebar"') && !k.startsWith('task/pending-') && !HFV2.engineRuntimeSidebarStates.includes(k));
+  const keys = Object.keys(HFV2.templates).filter(k => HFV2.templates[k].includes('<aside class="hd-sidebar"') && !k.startsWith('task/pending-') && !HFV2.engineRuntimeSidebarStates.includes(k) && !HFV2.settingsOverGateStates.includes(k));
+  // The provisional Settings states beside a runtime gate draw the setup line and a back item instead of the nav and lists; tests/settings-over-gate.test.mjs checks their own shape.
   // 22 static screens, plus the four templates the New task and Task renderers read and components/sidebar,
   // plus the ten provisional approval states that start from a task or Needs you screen and the provisional
   // cancelled-run lane view.

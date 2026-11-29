@@ -725,7 +725,8 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
     'workflow-run/inspector-approvals-steering', 'workflow-run/inspector-approvals-steering-minimum',
     'workflow-run/root-approval-single', 'workflow-run/root-approval-single-minimum',
     'workflow-run/root-approval-five', 'workflow-run/root-approval-five-minimum',
-    'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum'
+    'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum',
+    'settings/over-runtime-gate', 'settings/harnesses-over-runtime-gate', 'settings/over-runtime-gate-rail', 'harness-runtime/install-required-rail'
   ];
   assert.equal(descriptors.filter(d => d.status === 'provisional').length, provisional.length);
   assert.deepEqual(Array.from(descriptors.filter(d => d.status === 'provisional').map(d => d.route)).sort(), [...provisional].sort());
@@ -783,7 +784,7 @@ test('the decisions index lists every decision file and each screen has an ancho
     'm04-centered-composer-proposal.md', 'm04-proposal.md',
     'm05-task-screen-approval.md', 'm05-task-screen-proposal.md', 'm05-provisional-closure-2026-11-28.md', 'm05-contract-closure-approval-2026-11-29.md',
     'parallel-group-proposal.md', 'pending-launch-discovery.md', 'repository-picker.md', 'task-detail-and-workflow-approvals.md', 'workflow-first-save-name.md', 'workflow-questions.md',
-    'run-top-bar.md', 'parallel-run-pane.md', 'orchestrator-steering-held.md', 'run-message-locks.md', 'task-composer-edge.md', 'selected-inspector-approvals.md', 'engine-and-runtime.md', 'harness-settings.md', 'menu-bar-and-notifications.md'
+    'run-top-bar.md', 'parallel-run-pane.md', 'orchestrator-steering-held.md', 'run-message-locks.md', 'task-composer-edge.md', 'selected-inspector-approvals.md', 'engine-and-runtime.md', 'harness-settings.md', 'menu-bar-and-notifications.md', 'settings-over-runtime-gate.md'
   ].sort());
   for (const name of docs) assert.ok(index.includes(`(${name})`), `${name} is indexed`);
   for (const family of HFV2.registry.families.filter(f => f.area)) assert.ok(index.includes(`### \`${family.id}\``), `${family.id} has a decision section`);
