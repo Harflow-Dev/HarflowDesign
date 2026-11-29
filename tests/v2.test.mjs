@@ -35,7 +35,7 @@ const routeSet = new Set(keys);
 const descriptors = keys.map(route => HFV2.describe(route));
 const templateKeys = [...new Set(descriptors.map(d => d.templateKey))];
 const STATUSES = ['approved', 'provisional', 'record'];
-const NEW_M05_MOUNTS = new Set(['changes-inline', 'changes-inline-minimum', 'events-result-usage', 'events-result-usage-minimum', 'events-usage', 'events-usage-minimum', 'running-composer-empty', 'running-composer-empty-minimum', 'running-composer-draft', 'running-composer-draft-minimum']);
+const NEW_M05_MOUNTS = new Set(['changes-inline', 'changes-inline-minimum', 'events-result-usage', 'events-result-usage-minimum', 'events-usage', 'events-usage-minimum', 'running-composer-empty', 'running-composer-empty-minimum', 'running-composer-draft', 'running-composer-draft-minimum', 'state-cancel-partial-complete', 'state-cancel-partial-unknown', 'state-continue-refused-marker-stopped', 'state-continue-refused-marker-unattributed', 'state-continue-refused-marker-unknown', 'state-continue-refused-marker-not-stopped', 'state-continue-refused-marker-absent', 'artifacts-preparing', 'artifacts-unsupported']);
 // Hash links that were never routes: buttons and specimens drawn as links. The catalog ignores a click on
 // them, because only `#family/state[/appearance]` hashes parse as routes. Every other hash link must
 // resolve, through aliases and at most one redirect, to a registered state.
@@ -676,8 +676,8 @@ test('status and approval are per state and never borrowed from a sibling', () =
   assert.match(line('new-task/centered-ready'), /^Approved by the owner on 2026-11-06 · /);
   assert.match(line('task/running-stop'), /^Approved by the owner on 2026-11-07 · /);
   assert.equal(stateOf('task/cancelled-partial')[1].status, 'provisional');
-  assert.equal(line('task/cancelled-partial'), 'Provisional · not approved · contract gap open');
-  for (const state of ['populated', 'page-error', 'empty', 'loading', 'error']) assert.equal(stateOf(`task/artifacts-${state}`)[1].status, 'provisional', `artifacts-${state}`);
+  assert.equal(line('task/cancelled-partial'), 'Provisional · not approved · ready for owner approval');
+  for (const state of ['populated', 'page-error', 'empty', 'loading', 'error', 'preparing', 'unsupported']) assert.equal(stateOf(`task/artifacts-${state}`)[1].status, 'provisional', `artifacts-${state}`);
   assert.equal(line('records/retry'), 'Decision record · options not chosen are not approved');
   for (const family of HFV2.registry.families) {
     assert.equal(family.approval, undefined, `${family.id} carries no family approval; each state owns its own`);
@@ -687,7 +687,7 @@ test('status and approval are per state and never borrowed from a sibling', () =
 
 test('the provisional notice survives for artifacts reached from any approved task state', () => {
   const source = read(path.join(v2, 'scripts', 'm05-proposal.js'));
-  assert.match(source, /Needs contract: task-artifacts has no canonical fixture or capability string yet\./);
+  assert.match(source, /Provisional, not approved: this Artifacts content is drawn against task-artifacts\.v1, which landed in HarflowMCP 0\.0\.14, and is ready for owner approval\./);
   assert.match(source, /ui\.pane && ui\.tab === 'artifacts'/);
   assert.match(source, /state\.flag\.indexOf\('task-artifacts'\)/);
   assert.equal(HFV2.findState(HFV2.findFamily('task'), 'changes-single').status, 'approved');
@@ -718,7 +718,7 @@ test('the decisions index lists every decision file and each screen has an ancho
   assert.deepEqual(docs.sort(), [
     'approval.md', 'd2b-observation-approval.md', 'd2b-observation-proposal.md',
     'm04-centered-composer-proposal.md', 'm04-proposal.md',
-    'm05-task-screen-approval.md', 'm05-task-screen-proposal.md',
+    'm05-task-screen-approval.md', 'm05-task-screen-proposal.md', 'm05-provisional-closure-2026-11-28.md',
     'parallel-group-proposal.md', 'pending-launch-discovery.md', 'repository-picker.md', 'task-detail-and-workflow-approvals.md', 'workflow-first-save-name.md', 'workflow-questions.md',
     'run-top-bar.md', 'parallel-run-pane.md', 'orchestrator-steering-held.md', 'run-message-locks.md', 'task-composer-edge.md', 'selected-inspector-approvals.md', 'engine-and-runtime.md', 'harness-settings.md', 'menu-bar-and-notifications.md'
   ].sort());
@@ -1364,7 +1364,11 @@ test('the transcript renderer is registered and draws each activity fixture in t
 // owner-approved continuation copy amendment intentionally changes two state specimens; the updated
 // digest records that copy change while guarding all resulting markup against unintended drift. The owner's canonical
 // task glyphs (2026-11-14) change the timed-out badge and sidebar glyph from a clock to the failed x. The owner's copy
-// decision of 2026-11-15 changes the events-page-error retry wording; only that state's digests change.
+// decision of 2026-11-15 changes the events-page-error retry wording; only that state's digests change. The contract
+// closure of 2026-11-28 (task-cancel-cascade.v1, task-artifacts.v1, task-continuation-stop.v1 landed in HarflowMCP
+// 0.0.14) redraws the cancelled-partial banner and the Artifacts tab fixtures, reverts the refused-Continue banner to its
+// approved refusal, and draws each coverage, marker and Artifacts error outcome as its own state; see the closure
+// record in docs/decisions. The updated digest records that redraw.
 test('the task screen markup of every existing state is unchanged by the optional hooks', () => {
   const m05 = HFV2.m05Proposal;
   assert.equal(typeof m05.screenHtml, 'function');
@@ -1381,7 +1385,7 @@ test('the task screen markup of every existing state is unchanged by the optiona
     });
   }
   assert.equal(lines.length, 944);
-  assert.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'), '7513aa777a569ad3cee81c3402be412de8fb717a1b2bd1570b53661b31177b44');
+  assert.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'), '614bfc4cf4a131ef7cc0e6d548c6673a29edc142d5ea5afd685b5b9c50b9f600');
 });
 
 test('the Events page error retries the same earlier page with the app wording', () => {

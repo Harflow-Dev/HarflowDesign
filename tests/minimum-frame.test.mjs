@@ -155,6 +155,8 @@ test('no existing template changed: the digests equal those of the base commit a
     // The run question states and their minimum twins (approved 2026-11-20), each derived from an approved template.
     ...HFV2.runQuestionStates,
     ...['changes-inline', 'events-result-usage', 'events-usage', 'running-composer-empty', 'running-composer-draft'].flatMap(id => [`m05-proposal/${id}`, `m05-proposal/${id}-minimum`]),
+    // The provisional cancel-coverage, chain-stop marker and Artifacts error companions (2026-11-29), each drawn as its own state against the landed 0.0.14 contracts.
+    ...['state-cancel-partial-complete', 'state-cancel-partial-unknown', 'state-continue-refused-marker-stopped', 'state-continue-refused-marker-unattributed', 'state-continue-refused-marker-unknown', 'state-continue-refused-marker-not-stopped', 'state-continue-refused-marker-absent', 'artifacts-preparing', 'artifacts-unsupported'].map(id => `m05-proposal/${id}`),
     ...['single', 'five', 'several'].flatMap(id => [`workflow-run/root-approval-${id}`, `workflow-run/root-approval-${id}-minimum`]),
     // The ten provisional selected-inspector approval companions derive from existing workflow shells.
     ...['single', '', 'expanded', 'settled', 'steering'].flatMap(id => {
@@ -173,7 +175,7 @@ test('no existing template changed: the digests equal those of the base commit a
       'parallel-group/composer-edge', 'parallel-group/composer-edge-minimum',
       'workflow-run/composer-edge-parallel', 'workflow-run/composer-edge-parallel-minimum', 'workflow-run/composer-edge-graph', 'workflow-run/composer-edge-graph-minimum']
   ];
-  assert.equal(added.length, 22 + 20 + 24 + 2 + 6 + HFV2.gapStates.length + 8 + 5 + 8 + 28 + 10 + 10 + 6 + 11 + 26 + 19 + 33);
+  assert.equal(added.length, 22 + 20 + 24 + 2 + 6 + HFV2.gapStates.length + 8 + 5 + 8 + 28 + 10 + 10 + 6 + 11 + 26 + 19 + 33 + 9);
   assert.equal(HFV2.runQuestionStates.length, 28);
   // app-states/setup is removed with its retired state (owner decision 2026-11-23, O2).
   const removed = ['m04-proposal/centered-starting', 'app-states/setup', 'app-states/engine-error'];

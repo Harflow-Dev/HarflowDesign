@@ -38,12 +38,14 @@ Unknown-outcome treatments, Stop dialog wording, overflow layout, top bar facts 
 - **Option C** still needs a real-window check at implementation, because native title width is unmeasured. Approval does not remove it. The same applies to the 900-point threshold.
 - **Takeover** is human-only and ctl-only on the engine side. No state may imply an agent can reach it.
 
-## Stays provisional, not approved
+## Stays provisional, not approved — ready for owner approval (contract landed in HarflowMCP 0.0.14)
 
-- `state-cancel-partial`: `cancel` has no canonical fixture and `contracts.md` does not specify its cascade fields. HarflowMCP issue 118 is open.
-- `artifacts-populated`, `artifacts-page-error`, `artifacts-empty`, `artifacts-loading`, `artifacts-error`, and Artifacts content reached from any other state's pane: `task-artifacts` has no canonical fixture or capability string. The Artifacts tab's position in the pane is approved; its content is not.
+- `state-cancel-partial` (now `task/cancelled-partial`) with its coverage variants `state-cancel-partial-complete` and `state-cancel-partial-unknown` (now `task/cancelled-partial-complete` and `task/cancelled-partial-unknown`): `task-cancel-cascade.v1` specifies the cascade fields (`not_signalled`, `not_recorded`, `owner_still_settling`, `sigkill_survivors`, `refused_tasks`, `unconverged`, `cascade_incomplete`, `history_incomplete`) and the read-only `cascade.observation` (scope, observed_at, coverage — complete, incomplete or unknown — truncated, per-task state, basis and status), plus `unrecorded_phase_writes`; canonical fixtures `ctl-task-cancel-partial.json`, `ctl-task-cancel-truncated.json`, `ctl-task-cancel-settled.json` and `ctl-task-cancel-unknown.json`. Redrawn against it on 2026-11-28, each coverage value drawn as its own state on 2026-11-29; ready for owner approval, not approved.
+- `artifacts-populated`, `artifacts-page-error`, `artifacts-empty`, `artifacts-loading`, `artifacts-error`, `artifacts-preparing`, `artifacts-unsupported` (now `task/artifacts-*`), and Artifacts content reached from any other state's pane: `task-artifacts.v1` names the capability, the page and item fields, and the error reasons (`cursor_invalid`, `cursor_stale`, `ownership_preparing`); canonical fixtures `ctl-task-artifacts-*.json`. Redrawn against it on 2026-11-28, each error outcome drawn as its own state on 2026-11-29; ready for owner approval, not approved. The Artifacts tab's position in the pane is approved; its content is not.
 
-`state-continue-refused` is approved, but relies on a chain-stop marker that is not on status or in `contracts.md`, so the app learns it only from the refusal.
+`state-continue-refused` (now `task/continue-refused`) is approved and keeps its approved refusal-only drawing; the chain-stop marker it relied on now has a contract: `task-continuation-stop.v1` puts `continuation_stop` on status (canonical fixtures `ctl-task-status-continuation-stopped.json`, `ctl-task-status-continuation-not-stopped.json`, `ctl-task-status-continuation-unknown.json` and `ctl-continue-chain-stopped.json`). The marker readings are drawn on their own routes beside the refusal — `state-continue-refused-marker-stopped`, `-marker-unattributed`, `-marker-unknown`, `-marker-not-stopped`, `-marker-absent` (now `task/continue-refused-marker-*`) — each ready for owner approval, not approved.
+
+See [the closure record](m05-provisional-closure-2026-11-28.md) for the contract fields used, what changed in each design, and every difference from the current Mac app.
 
 ## Routes
 

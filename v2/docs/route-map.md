@@ -253,6 +253,8 @@ These are canonical routes with no earlier name. Each draws the state in the sec
 | `m05-proposal/state-stopping` | `task/stop-requested` | Task · Stop requested, run still alive | Yes |
 | `m05-proposal/state-cancelled` | `task/cancelled` | Task · Cancelled | Yes |
 | `m05-proposal/state-cancel-partial` | `task/cancelled-partial` | Task · Cancelled, sub-tasks outstanding | Yes, provisional |
+| `m05-proposal/state-cancel-partial-complete` | `task/cancelled-partial-complete` | Task · Cancelled, sub-tasks outstanding · coverage complete | Yes, provisional |
+| `m05-proposal/state-cancel-partial-unknown` | `task/cancelled-partial-unknown` | Task · Cancelled, sub-tasks outstanding · coverage unknown | Yes, provisional |
 | `m05-proposal/state-timed-out` | `task/timed-out` | Task · Timed out (turn limit) | Yes |
 | `m05-proposal/state-settling` | `task/settling` | Task · Settling after finish | Yes |
 | `m05-proposal/state-unknown-failed` | `task/unknown-failed` | Task · Unknown outcome · failed, exit not observed | Yes |
@@ -266,6 +268,11 @@ These are canonical routes with no earlier name. Each draws the state in the sec
 | `m05-proposal/state-continue-starting` | `task/continue-starting` | Task · Continue · starting | Yes |
 | `m05-proposal/state-continue-started` | `task/continue-started` | Task · Continue · new session started | Yes |
 | `m05-proposal/state-continue-refused` | `task/continue-refused` | Task · Continue · refused | Yes |
+| `m05-proposal/state-continue-refused-marker-stopped` | `task/continue-refused-marker-stopped` | Task · Continue · refused · chain stopped | Yes, provisional |
+| `m05-proposal/state-continue-refused-marker-unattributed` | `task/continue-refused-marker-unattributed` | Task · Continue · refused · chain stopped, no attribution | Yes, provisional |
+| `m05-proposal/state-continue-refused-marker-unknown` | `task/continue-refused-marker-unknown` | Task · Continue · refused · chain-stop marker unknown | Yes, provisional |
+| `m05-proposal/state-continue-refused-marker-not-stopped` | `task/continue-refused-marker-not-stopped` | Task · Continue · refused · chain not stopped | Yes, provisional |
+| `m05-proposal/state-continue-refused-marker-absent` | `task/continue-refused-marker-absent` | Task · Continue · refused · no marker observation | Yes, provisional |
 | `m05-proposal/state-failed` | `task/failed-continue` | Task · Failed · Continue in a new session | Yes |
 | `m05-proposal/overflow-running` | `task/overflow-running` | Task · Overflow · running | Yes |
 | `m05-proposal/overflow-settled` | `task/overflow-settled` | Task · Overflow · settled | Yes |
@@ -303,6 +310,8 @@ These are canonical routes with no earlier name. Each draws the state in the sec
 | `m05-proposal/artifacts-empty` | `task/artifacts-empty` | Task · Artifacts · empty | Yes, provisional |
 | `m05-proposal/artifacts-loading` | `task/artifacts-loading` | Task · Artifacts · loading | Yes, provisional |
 | `m05-proposal/artifacts-error` | `task/artifacts-error` | Task · Artifacts · unavailable | Yes, provisional |
+| `m05-proposal/artifacts-preparing` | `task/artifacts-preparing` | Task · Artifacts · ownership preparing | Yes, provisional |
+| `m05-proposal/artifacts-unsupported` | `task/artifacts-unsupported` | Task · Artifacts · unsupported | Yes, provisional |
 | `m05-proposal/adaptive-overlay` | `task/pane-overlay` | Task · Pane over the transcript · 1000 × 620 | Yes |
 | `m05-proposal/adaptive-split` | `task/pane-split` | Task · Pane beside the transcript · 1280 × 800 | Yes |
 | `m05-proposal/adaptive-running-closed` | `task/pane-running-closed` | Task · Running · pane closed by default | Yes |
