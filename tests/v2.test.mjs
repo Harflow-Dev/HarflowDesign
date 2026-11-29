@@ -675,9 +675,9 @@ test('status and approval are per state and never borrowed from a sibling', () =
   assert.match(line('sidebar/history-empty'), /^Approved by the owner on 2026-11-05 · /);
   assert.match(line('new-task/centered-ready'), /^Approved by the owner on 2026-11-06 · /);
   assert.match(line('task/running-stop'), /^Approved by the owner on 2026-11-07 · /);
-  assert.equal(stateOf('task/cancelled-partial')[1].status, 'provisional');
-  assert.equal(line('task/cancelled-partial'), 'Provisional · not approved · ready for owner approval');
-  for (const state of ['populated', 'page-error', 'empty', 'loading', 'error', 'preparing', 'unsupported']) assert.equal(stateOf(`task/artifacts-${state}`)[1].status, 'provisional', `artifacts-${state}`);
+  assert.equal(stateOf('task/cancelled-partial')[1].status, 'approved');
+  assert.equal(line('task/cancelled-partial'), 'Approved by the owner on 2026-11-29 · Task screen contract-closure states');
+  for (const state of ['populated', 'page-error', 'empty', 'loading', 'error', 'preparing', 'unsupported']) assert.equal(stateOf(`task/artifacts-${state}`)[1].status, 'approved', `artifacts-${state}`);
   assert.equal(line('records/retry'), 'Decision record · options not chosen are not approved');
   for (const family of HFV2.registry.families) {
     assert.equal(family.approval, undefined, `${family.id} carries no family approval; each state owns its own`);
@@ -685,11 +685,74 @@ test('status and approval are per state and never borrowed from a sibling', () =
   }
 });
 
-test('the provisional notice survives for artifacts reached from any approved task state', () => {
-  const source = read(path.join(v2, 'scripts', 'm05-proposal.js'));
-  assert.match(source, /Provisional, not approved: this Artifacts content is drawn against task-artifacts\.v1, which landed in HarflowMCP 0\.0\.14, and is ready for owner approval\./);
-  assert.match(source, /ui\.pane && ui\.tab === 'artifacts'/);
-  assert.match(source, /state\.flag\.indexOf\('task-artifacts'\)/);
+test('the 2026-11-29 owner approval pins the fifteen contract-closure routes without broadening other provisional states', () => {
+  const routes = ['cancelled-partial', 'cancelled-partial-complete', 'cancelled-partial-unknown', 'continue-refused-marker-stopped', 'continue-refused-marker-unattributed', 'continue-refused-marker-unknown', 'continue-refused-marker-not-stopped', 'continue-refused-marker-absent', 'artifacts-populated', 'artifacts-page-error', 'artifacts-empty', 'artifacts-loading', 'artifacts-error', 'artifacts-preparing', 'artifacts-unsupported'];
+  assert.equal(routes.length, 15);
+  for (const id of routes) {
+    const d = HFV2.describe('task/' + id);
+    assert.equal(d.status, 'approved', id);
+    assert.deepEqual(Object.keys(d.state.approval).sort(), ['by', 'date', 'decision'], id);
+    assert.equal(d.state.approval.by, 'the owner', id);
+    assert.equal(d.state.approval.date, '2026-11-29', id);
+    assert.equal(d.state.approval.decision, 'Task screen contract-closure states', id);
+    assert.equal(d.approval, 'Approved by the owner on 2026-11-29 · Task screen contract-closure states', id);
+    const guide = HFV2.componentDocs[d.guideKey];
+    assert.ok(guide.includes('Approved by the owner, 2026-11-29.'), id);
+    assert.ok(!guide.includes('Provisional, not approved.'), id);
+    assert.ok(guide.includes('m05-contract-closure-approval-2026-11-29.md'), id);
+  }
+  // Exactly these fifteen states carry the 2026-11-29 approval; no other state does.
+  assert.deepEqual(Array.from(descriptors.filter(d => d.state.approval && d.state.approval.date === '2026-11-29').map(d => d.route)).sort(), Array.from(routes).map(id => 'task/' + id).sort());
+  // The provisional set is the set before this approval minus these fifteen: the M05 redraw mounts and their
+  // minimum twins, the known-title loading states, the composer-edge companions, and the selected-inspector
+  // and root-pane approval companions.
+  const provisional = [
+    'task/changes-inline', 'task/changes-inline-minimum',
+    'task/events-result-usage', 'task/events-result-usage-minimum',
+    'task/events-usage', 'task/events-usage-minimum',
+    'task/running-composer-empty', 'task/running-composer-empty-minimum',
+    'task/running-composer-draft', 'task/running-composer-draft-minimum',
+    'task/loading-known-title', 'task/loading-pane-known-title',
+    'task/composer-edge', 'task/composer-edge-end', 'task/composer-edge-short', 'task/composer-edge-minimum', 'task/composer-edge-embedded',
+    'parallel-group/loading-known-title', 'parallel-group/loading-known-title-minimum', 'parallel-group/loading-two-known-title',
+    'parallel-group/composer-edge', 'parallel-group/composer-edge-minimum',
+    'workflow-run/composer-edge-parallel', 'workflow-run/composer-edge-parallel-minimum',
+    'workflow-run/composer-edge-graph', 'workflow-run/composer-edge-graph-minimum',
+    'workflow-run/inspector-approvals', 'workflow-run/inspector-approvals-minimum',
+    'workflow-run/inspector-approvals-single', 'workflow-run/inspector-approvals-single-minimum',
+    'workflow-run/inspector-approvals-expanded', 'workflow-run/inspector-approvals-expanded-minimum',
+    'workflow-run/inspector-approvals-settled', 'workflow-run/inspector-approvals-settled-minimum',
+    'workflow-run/inspector-approvals-steering', 'workflow-run/inspector-approvals-steering-minimum',
+    'workflow-run/root-approval-single', 'workflow-run/root-approval-single-minimum',
+    'workflow-run/root-approval-five', 'workflow-run/root-approval-five-minimum',
+    'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum'
+  ];
+  assert.equal(descriptors.filter(d => d.status === 'provisional').length, provisional.length);
+  assert.deepEqual(Array.from(descriptors.filter(d => d.status === 'provisional').map(d => d.route)).sort(), [...provisional].sort());
+  // The refusal beside the marker variants keeps its own 2026-11-07 approval, and the redraw routes stay provisional.
+  const refused = HFV2.describe('task/continue-refused');
+  assert.equal(refused.status, 'approved');
+  assert.equal(refused.state.approval.date, '2026-11-07', 'the refusal keeps its own approval');
+  // The qualifier change: every observed cancel-observation status reads "status reads <Status>".
+  const renderer = read(path.join(v2, 'scripts', 'm05-proposal.js'));
+  assert.match(renderer, /This task · status reads Cancelled/);
+  assert.match(renderer, /Draft the release notes · status reads Cancelled/);
+  assert.match(renderer, /Generate the report · status reads Completed/);
+  assert.doesNotMatch(renderer, / · Cancelled<\/li>| · Completed<\/li>/);
+  // The Artifacts notice is narrowed to the one lifecycle pane the owner never approved: only a status-unavailable
+  // spec with the pane open on the Artifacts tab draws it, and the seven approved Artifacts routes never do.
+  assert.match(renderer, /spec\.badge === 'unavailable' && ui\.pane && ui\.tab === 'artifacts'/);
+  assert.match(renderer, /Provisional, not approved: this Artifacts pane is the status-unavailable lifecycle pane, not one of the Artifacts routes the owner approved on 2026-11-29\./);
+  assert.doesNotMatch(renderer, /Provisional, not approved: this Artifacts content/);
+  assert.doesNotMatch(renderer, /indexOf\('task-artifacts'\)/);
+  assert.deepEqual(Array.from(HFV2.m05ProposalStates.filter(s => s.spec.badge === 'unavailable').map(s => s.id)), ['state-status-unavailable']);
+  for (const id of routes.filter(id => id.startsWith('artifacts-'))) {
+    const spec = HFV2.m05ProposalStates.filter(s => s.id === id)[0].spec;
+    assert.equal(spec.badge, 'done', id);
+  }
+  const record = read(path.join(v2, 'docs', 'decisions', 'm05-contract-closure-approval-2026-11-29.md'));
+  assert.match(record, /approve with qualifier change/);
+  assert.match(record, /5dfd53c8182069753e9da92a9b6e91f97c2f9128/);
   assert.equal(HFV2.findState(HFV2.findFamily('task'), 'changes-single').status, 'approved');
 });
 
@@ -718,7 +781,7 @@ test('the decisions index lists every decision file and each screen has an ancho
   assert.deepEqual(docs.sort(), [
     'approval.md', 'd2b-observation-approval.md', 'd2b-observation-proposal.md',
     'm04-centered-composer-proposal.md', 'm04-proposal.md',
-    'm05-task-screen-approval.md', 'm05-task-screen-proposal.md', 'm05-provisional-closure-2026-11-28.md',
+    'm05-task-screen-approval.md', 'm05-task-screen-proposal.md', 'm05-provisional-closure-2026-11-28.md', 'm05-contract-closure-approval-2026-11-29.md',
     'parallel-group-proposal.md', 'pending-launch-discovery.md', 'repository-picker.md', 'task-detail-and-workflow-approvals.md', 'workflow-first-save-name.md', 'workflow-questions.md',
     'run-top-bar.md', 'parallel-run-pane.md', 'orchestrator-steering-held.md', 'run-message-locks.md', 'task-composer-edge.md', 'selected-inspector-approvals.md', 'engine-and-runtime.md', 'harness-settings.md', 'menu-bar-and-notifications.md'
   ].sort());
@@ -1368,7 +1431,12 @@ test('the transcript renderer is registered and draws each activity fixture in t
 // closure of 2026-11-28 (task-cancel-cascade.v1, task-artifacts.v1, task-continuation-stop.v1 landed in HarflowMCP
 // 0.0.14) redraws the cancelled-partial banner and the Artifacts tab fixtures, reverts the refused-Continue banner to its
 // approved refusal, and draws each coverage, marker and Artifacts error outcome as its own state; see the closure
-// record in docs/decisions. The updated digest records that redraw.
+// record in docs/decisions. The owner approval of 2026-11-29 applies its qualifier change — every observed
+// cancel-observation status now reads "status reads <Status>" — so the cancelled-partial banner changes. Nine of
+// the fifteen approved routes (the coverage-complete and unknown variants, the five marker variants, preparing and
+// unsupported) stay outside the digest by the new-companion exclusion, and the five older Artifacts routes
+// (populated, page-error, empty, loading, error) are digested and unchanged, so the cancelled-partial change alone
+// explains the updated digest.
 test('the task screen markup of every existing state is unchanged by the optional hooks', () => {
   const m05 = HFV2.m05Proposal;
   assert.equal(typeof m05.screenHtml, 'function');
@@ -1385,7 +1453,7 @@ test('the task screen markup of every existing state is unchanged by the optiona
     });
   }
   assert.equal(lines.length, 944);
-  assert.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'), '614bfc4cf4a131ef7cc0e6d548c6673a29edc142d5ea5afd685b5b9c50b9f600');
+  assert.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'), '5e2935ce5fa20609185663c6d40a055bc7051d9fb23d44a2672a7e52c25651e9');
 });
 
 test('the Events page error retries the same earlier page with the app wording', () => {
@@ -1525,7 +1593,7 @@ test('pending discovery approval is pinned and does not broaden unrelated provis
   assert.match(record, /83d820f57e6ec2d82cccd3a1e335128332fdb672/);
   assert.match(record, /Yes, approve this design/);
   assert.match(record, /does not authorize truncating production history or disabling actual overflow/);
-  for (const route of ['task/cancelled-partial', 'task/artifacts-empty', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
+  for (const route of ['task/changes-inline', 'task/events-usage', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
 });
 
 
@@ -1626,7 +1694,7 @@ test('parallel group lane approval is pinned, quotes the question and answer, an
   assert.match(record, /Do you approve the drawn parallel group states in HarflowDesign at commit 2153ab1/);
   assert.match(record, /"Approve all \(Recommended\)"/);
   assert.doesNotMatch(record, /Provisional \/ Draft/);
-  for (const route of ['task/cancelled-partial', 'task/artifacts-empty', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
+  for (const route of ['task/changes-inline', 'task/events-usage', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
 });
 
 test('workflow question approval is pinned to the eight cards and does not broaden other provisional states', () => {
@@ -1660,7 +1728,7 @@ test('workflow question approval is pinned to the eight cards and does not broad
       assert.ok(html.includes(suffix ? 'width: 1000px; height: 620px;' : 'width: 1280px; height: 800px;'));
     }
   }
-  for (const route of ['task/cancelled-partial', 'task/artifacts-empty', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
+  for (const route of ['task/changes-inline', 'task/events-usage', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
 });
 
 

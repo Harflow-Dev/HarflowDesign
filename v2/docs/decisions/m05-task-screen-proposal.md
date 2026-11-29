@@ -1,6 +1,6 @@
 # M05 task screen
 
-Status: **approved by the owner on 2026-11-07, relayed by the coordinator, except the provisional routes below.** See [the approval record](m05-task-screen-approval.md) for scope and pins. Approval does not establish native fidelity or product acceptance, and D1, D2, G1, G2 and H2 still need implementation and their own acceptance.
+Status: **approved by the owner on 2026-11-07, relayed by the coordinator.** The contract gaps below closed when the contracts landed in HarflowMCP 0.0.14, and the owner approved the affected routes on 2026-11-29; see [the approval record](m05-task-screen-approval.md) for the 2026-11-07 scope and pins, and [the contract-closure approval](m05-contract-closure-approval-2026-11-29.md) for the 2026-11-29 scope, pins and qualifier change. Approval does not establish native fidelity or product acceptance, and D1, D2, G1, G2 and H2 still need implementation and their own acceptance.
 
 Entry: [overview and decisions](../../index.html#m05-proposal/overview/light). Every route under `m05-proposal/` supports `/light` and `/dark`; screen routes also have a 1280 × 800 and 1000 × 620 frame selector in the catalog strip.
 
@@ -25,13 +25,13 @@ These decisions are not reopened here. The ledger now reflects them.
 
 ## Open contract gaps
 
-These are flagged rather than designed around. `state-cancel-partial` and all `artifacts-*` routes stay provisional until theirs close.
+These were flagged rather than designed around. The gaps closed when the contracts landed in HarflowMCP 0.0.14 (`task-cancel-cascade.v1`, `task-artifacts.v1`, `task-continuation-stop.v1`); the affected routes were redrawn against them and approved by the owner on 2026-11-29 ([approval record](m05-contract-closure-approval-2026-11-29.md)). This table records the gaps as they were when the 2026-11-07 approval was recorded, not open blockers.
 
 | Item | Finding | Effect |
 | --- | --- | --- |
-| `cancel` result | No canonical fixture. `contracts.md` names only `cascade.pending_cancel_requested`, `pending_settled`, `cascade_incomplete` and refused ids. The fuller list (`cancelled_descendants`, `sigkill_survivors`, `owner_still_settling`, `not_signalled`, `not_recorded`) is in the MCP `cancel_task` docstring and `tasks.py`. | `state-cancel-partial` is provisional until HarflowMCP specifies and fixtures those fields. |
+| `cancel` result | No canonical fixture. `contracts.md` names only `cascade.pending_cancel_requested`, `pending_settled`, `cascade_incomplete` and refused ids. The fuller list (`cancelled_descendants`, `sigkill_survivors`, `owner_still_settling`, `not_signalled`, `not_recorded`) is in the MCP `cancel_task` docstring and `tasks.py`. | Closed: `task-cancel-cascade.v1` specifies and fixtures those fields; `state-cancel-partial` and its coverage variants were approved on 2026-11-29. |
 | Processes outside the process group | HarflowMCP issue 118 is open. `sigkill_survivors` covers lineage tasks, not background builds, and the slot can release while they run. | The dialog says these can keep running and that Harflow can't list them. No survivor list is drawn. |
-| `task-artifacts` | No canonical fixture or capability string. | All `artifacts-*` routes are provisional. |
+| `task-artifacts` | No canonical fixture or capability string. | Closed: `task-artifacts.v1` landed in HarflowMCP 0.0.14; the `artifacts-*` routes were approved on 2026-11-29. The status-unavailable Artifacts lifecycle pane stays provisional. |
 | "Settling" and "unknown" for a task | The engine's task statuses are `running`, `completed`, `failed`, `timed_out`, `cancelled`. Neither word is a task status. | Both are derived here from separate reads. A real status needs a contract decision. |
 | Chain-stop marker | `stop_chain` in `task_continuation.py` writes a marker when a task with `auto_continue` or continuation history is cancelled, and `continue` then refuses. It is not on status or in `contracts.md`. | The app learns it only from the refusal, so Continue stays enabled on Cancelled and `state-continue-refused` draws the result. An additive status field would let the UI say so up front. |
 | Earlier-turn tasks a cancel won't reach | No engine field. Today's list is client-derived from lineage. | Labelled as client-derived in `cancel-dialog-lineage`, or dropped if the owner prefers. |
@@ -169,7 +169,7 @@ Events holds the approved D2B content below collapsed facts groups, with paging 
 
 Artifacts shows references with stat observations. Availability is `available`, `changed`, `deleted` or `unavailable` at `observed_at`; available does not establish unchanged contents. A missing manifest is empty, a corrupt one unavailable. Pages hold at most 50, and the tab shows no count because a page has no total. Load more appends; a cursor rejected after a manifest change restarts the read (`artifacts-page-error`).
 
-**Approved as drawn:** Three tabs, and facts groups at the top of Events. Artifacts content stays provisional until the contract item above is done.
+**Approved as drawn:** Three tabs, and facts groups at the top of Events. Artifacts content was approved on 2026-11-29 for the seven `artifacts-*` routes ([approval record](m05-contract-closure-approval-2026-11-29.md)); the not-started pane is covered by the 2026-11-07 approval (see the `state-pending` row), and the status-unavailable Artifacts lifecycle pane stays provisional.
 
 ## G-ADAPTIVE
 

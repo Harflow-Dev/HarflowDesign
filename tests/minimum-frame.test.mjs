@@ -155,7 +155,7 @@ test('no existing template changed: the digests equal those of the base commit a
     // The run question states and their minimum twins (approved 2026-11-20), each derived from an approved template.
     ...HFV2.runQuestionStates,
     ...['changes-inline', 'events-result-usage', 'events-usage', 'running-composer-empty', 'running-composer-draft'].flatMap(id => [`m05-proposal/${id}`, `m05-proposal/${id}-minimum`]),
-    // The provisional cancel-coverage, chain-stop marker and Artifacts error companions (2026-11-29), each drawn as its own state against the landed 0.0.14 contracts.
+    // The cancel-coverage, chain-stop marker and Artifacts error companions, approved by the owner on 2026-11-29, each drawn as its own state against the landed 0.0.14 contracts.
     ...['state-cancel-partial-complete', 'state-cancel-partial-unknown', 'state-continue-refused-marker-stopped', 'state-continue-refused-marker-unattributed', 'state-continue-refused-marker-unknown', 'state-continue-refused-marker-not-stopped', 'state-continue-refused-marker-absent', 'artifacts-preparing', 'artifacts-unsupported'].map(id => `m05-proposal/${id}`),
     ...['single', 'five', 'several'].flatMap(id => [`workflow-run/root-approval-${id}`, `workflow-run/root-approval-${id}-minimum`]),
     // The ten provisional selected-inspector approval companions derive from existing workflow shells.
