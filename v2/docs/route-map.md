@@ -10,7 +10,7 @@ The routes of the base screens, the brand book, the foundations and the componen
 
 ## Retired routes
 
-The owner replaced these designs on 2026-11-08, nine of them by answering the replacement questions and eighteen by accepting the centered and transcript redraws. A further route, `new-task/centered-starting`, was retired on 2026-11-09, when the owner approved its redraw without the status row. The route still opens, and it shows the replacement. The address bar then shows the replacement route. Another route, `harness-runtime/installing-sidebar`, was retired on 2026-11-14, when the owner dropped the sidebar card draft for the runtime update of an already set-up app; it opens `harness-runtime/updating`, which the owner approved on 2026-11-15. Three further routes were retired on 2026-11-15, when the owner approved their redraws: `task/approval` opens `task/approval-exact`, which removes "Approve for this task", and `menu-bar/busy` and `menu-bar/busy-minimum` open `menu-bar/busy-approve-once` and `menu-bar/busy-approve-once-minimum`, which name the request's button Approve once. The templates of `task/approval` and `menu-bar/busy` stay, because the approval states are drawn from them. Eight further routes were retired on 2026-11-20, when the owner chose the run top bar: `workflow-run/topbar-started`, `topbar-counts`, `topbar-more-actions` and `topbar-more-actions-disabled`, each with its `-minimum` twin, open `workflow-run/topbar-no-more` or its `-minimum` twin (the started line, no More actions menu, elapsed time in the sidebar row). Their templates were deleted with them; no renderer clones them. Two further routes were retired on 2026-11-23: `app-states/setup`, when the owner decided that first run keeps the implemented runtime pane (it opens `harness-runtime/install-required`), and `app-states/engine-error`, when the owner approved the engine and runtime states (it opens `app-states/engine-call-failed`). Their templates were deleted with them. The decisions record gives the basis and the commits where the old design can be seen.
+The owner replaced these designs on 2026-11-08, nine of them by answering the replacement questions and eighteen by accepting the centered and transcript redraws. A further route, `new-task/centered-starting`, was retired on 2026-11-09, when the owner approved its redraw without the status row. The route still opens, and it shows the replacement. The address bar then shows the replacement route. Another route, `harness-runtime/installing-sidebar`, was retired on 2026-11-14, when the owner dropped the sidebar card draft for the runtime update of an already set-up app; it opens `harness-runtime/updating`, which the owner approved on 2026-11-15. Three further routes were retired on 2026-11-15, when the owner approved their redraws: `task/approval` opens `task/approval-exact`, which removes "Approve for this task", and `menu-bar/busy` and `menu-bar/busy-minimum` open `menu-bar/busy-approve-once` and `menu-bar/busy-approve-once-minimum`, which name the request's button Approve once. The templates of `task/approval` and `menu-bar/busy` stay, because the approval states are drawn from them. Eight further routes were retired on 2026-11-20, when the owner chose the run top bar: `workflow-run/topbar-started`, `topbar-counts`, `topbar-more-actions` and `topbar-more-actions-disabled`, each with its `-minimum` twin, now open `workflow-run/orchestrator-attention` or its `-minimum` twin (the started line, elapsed time in the sidebar row, and the orchestrator attention cue). Their templates were deleted with them; no renderer clones them. Two further routes were retired on 2026-11-23: `app-states/setup`, when the owner decided that first run keeps the implemented runtime pane (it opens `harness-runtime/install-required`), and `app-states/engine-error`, when the owner approved the engine and runtime states (it opens `app-states/engine-call-failed`). Their templates were deleted with them. The decisions record gives the basis and the commits where the old design can be seen.
 
 | Retired route | Opens | Screen and state |
 | --- | --- | --- |
@@ -47,14 +47,17 @@ The owner replaced these designs on 2026-11-08, nine of them by answering the re
 | `task/approval` | `task/approval-exact` | Task · Waiting for approval, exact action |
 | `menu-bar/busy` | `menu-bar/busy-approve-once` | Menu bar · Busy, approve once |
 | `menu-bar/busy-minimum` | `menu-bar/busy-approve-once-minimum` | Menu bar · Busy, approve once · 1000 × 620 |
-| `workflow-run/topbar-started` | `workflow-run/topbar-no-more` | Run top bar · Run started line |
-| `workflow-run/topbar-started-minimum` | `workflow-run/topbar-no-more-minimum` | Run top bar · Run started line · 1000 × 620 |
-| `workflow-run/topbar-counts` | `workflow-run/topbar-no-more` | Run top bar · Run started line |
-| `workflow-run/topbar-counts-minimum` | `workflow-run/topbar-no-more-minimum` | Run top bar · Run started line · 1000 × 620 |
-| `workflow-run/topbar-more-actions` | `workflow-run/topbar-no-more` | Run top bar · Run started line |
-| `workflow-run/topbar-more-actions-minimum` | `workflow-run/topbar-no-more-minimum` | Run top bar · Run started line · 1000 × 620 |
-| `workflow-run/topbar-more-actions-disabled` | `workflow-run/topbar-no-more` | Run top bar · Run started line |
-| `workflow-run/topbar-more-actions-disabled-minimum` | `workflow-run/topbar-no-more-minimum` | Run top bar · Run started line · 1000 × 620 |
+| `workflow-run/topbar-started` | `workflow-run/orchestrator-attention` | Orchestrator · Run needs you |
+| `workflow-run/topbar-started-minimum` | `workflow-run/orchestrator-attention-minimum` | Orchestrator · Run needs you · 1000 × 620 |
+| `workflow-run/topbar-counts` | `workflow-run/orchestrator-attention` | Orchestrator · Run needs you |
+| `workflow-run/topbar-counts-minimum` | `workflow-run/orchestrator-attention-minimum` | Orchestrator · Run needs you · 1000 × 620 |
+| `workflow-run/topbar-more-actions` | `workflow-run/orchestrator-attention` | Orchestrator · Run needs you |
+| `workflow-run/topbar-more-actions-minimum` | `workflow-run/orchestrator-attention-minimum` | Orchestrator · Run needs you · 1000 × 620 |
+| `workflow-run/topbar-more-actions-disabled` | `workflow-run/orchestrator-attention` | Orchestrator · Run needs you |
+| `workflow-run/topbar-more-actions-disabled-minimum` | `workflow-run/orchestrator-attention-minimum` | Orchestrator · Run needs you · 1000 × 620 |
+| `workflow-run/topbar-no-more` | `workflow-run/orchestrator-attention` | Orchestrator · Run needs you |
+| `workflow-run/topbar-no-more-minimum` | `workflow-run/orchestrator-attention-minimum` | Orchestrator · Run needs you · 1000 × 620 |
+| `workflow-run/orchestrator-steering-waiting` | `workflow-run/orchestrator-attention-waiting` | Orchestrator · Needs you |
 | `statistics/all-time` | `statistics/overview` | Statistics · 30 days default |
 | `app-states/setup` | `harness-runtime/install-required` | Runtime · Installation required |
 | `app-states/engine-error` | `app-states/engine-call-failed` | Work could not be refreshed |
@@ -127,13 +130,12 @@ Approved by the owner on 2026-11-20 (relayed by the coordinator after the owner 
 
 | Route | Draws |
 | --- | --- |
-| `workflow-run/topbar-no-more` | `workflow-run/graph-needs-you` with the started line, no More actions button and the elapsed time in the sidebar row ([record](decisions/run-top-bar.md)); replaces the four retired top bar routes above |
 | `workflow-run/parallel-run-pane`, `parallel-run-pane-collapsed` | `workflow-run/parallel` with the run pane and the toggle, and with the pane hidden ([record](decisions/parallel-run-pane.md)) |
 | `workflow-run/graph-no-selection` | `workflow-run/graph-needs-you` with no step selected and the run pane |
 | `workflow-run/orchestrator-steering-stale`, `-expired`, `-dismissing`, `-dismissed` | `workflow-run/orchestrator-selected` with a held conversation ([record](decisions/orchestrator-steering-held.md)); stale and expired draw Needs you |
 | `workflow-run/lanes-completed`, `lanes-cancelling`, `lanes-unsupported`, `cancelled-node-locked`, `cancelled-orchestrator-locked` | `workflow-run/parallel`, `on-demand` or `orchestrator-selected` with message locks ([record](decisions/run-message-locks.md)) |
 
-The approved `workflow-run/orchestrator-steering-open`, `-waiting` and `-unknown` gained a Dismiss action on the same day (amended, still approved).
+The `workflow-run/orchestrator-steering-open`, `-waiting` and `-unknown` states gained a Dismiss action on the same day. The waiting route now opens the approved `orchestrator-attention-waiting` state.
 
 ## Provisional routes
 
@@ -159,7 +161,7 @@ These are canonical routes with no earlier name; they are not aliases or redirec
 | --- | --- |
 | `workflow-editor` | `checking`, `invalid`, `validate-unavailable`, `name-required`, `missing-child`, `missing-child-paths`, `missing-child-replace`, `conflict`, `conflict-unreadable`, `save-failed`, `load-failed`, `agent-request`, `agent-starting`, `agent-working`, `agent-failed`, `agent-cancelled`, `agent-canvas-changed`, `more-actions`, `more-actions-unsaved`, `delete-confirm`, `delete-failed`, `delete-confirm-saved`, `discard-confirm`, `generate-starting`, `generate-working`, `generate-ready`, `generate-failed` |
 | `workflows` | `new-menu`, `generate`, `generate-builder-options`, `generate-refused`, `generate-uncertain` |
-| `workflow-run` | `orchestrator-selected`, `orchestrator-steering-open`, `orchestrator-steering-unavailable`, `orchestrator-steering-waiting`, `orchestrator-steering-cancelling` and `orchestrator-steering-unknown`, `node-message-queued`, `node-message-refused`, `node-message-unavailable`, `messages-unsupported`, `revise-goal`, `goal-revised`, `revise-goal-unavailable`, `revise-goal-answered-elsewhere`, `revise-goal-failed` |
+| `workflow-run` | `orchestrator-selected`, `orchestrator-steering-open`, `orchestrator-steering-unavailable`, `orchestrator-steering-waiting` (replaced on 2026-12-08), `orchestrator-steering-cancelling` and `orchestrator-steering-unknown`, `node-message-queued`, `node-message-refused`, `node-message-unavailable`, `messages-unsupported`, `revise-goal`, `goal-revised`, `revise-goal-unavailable`, `revise-goal-answered-elsewhere`, `revise-goal-failed` |
 | `resources` | `not-enabled`, `unsupported`, `unavailable`, `unavailable-permission`, `empty`, `stale`, `over-capacity` |
 | `statistics` | `empty`, `error`, `stale`, `partial-accounting`, `unsupported` |
 
@@ -335,6 +337,6 @@ See the "Moved from" table in [decisions/README.md](decisions/README.md).
 
 Approved by the owner on 2026-11-17 (“Approve these cards”) at `9093e7515a7759f864c106a210649292209f87e4`; [decision and limits](decisions/workflow-questions.md). No existing route is replaced or redirected. Each of `needs-you/workflow-question`, `needs-you/workflow-question-offered`, `needs-you/workflow-question-answered`, and `needs-you/workflow-question-unavailable` has a separate `-minimum` variant; all support `/light`, `/dark` and `/system`.
 
-## Orchestrator attention redraws
+## Orchestrator attention cue
 
-Provisional `workflow-run/orchestrator-attention`, `workflow-run/orchestrator-attention-minimum`, and `workflow-run/orchestrator-attention-waiting` accompany the approved `topbar-no-more`, `topbar-no-more-minimum`, and `orchestrator-steering-waiting` respectively. The approved routes remain available; none is redirected.
+The owner approved `workflow-run/orchestrator-attention`, `workflow-run/orchestrator-attention-minimum`, and `workflow-run/orchestrator-attention-waiting` on 2026-12-08. The earlier routes redirect directly to these states. [Decision record](decisions/README.md#orchestrator-attention-cue)

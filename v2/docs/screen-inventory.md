@@ -149,7 +149,7 @@ Approved by the owner on 2026-11-15. Each state derives from an approved templat
 - Workflow editor, More actions: `workflow-editor/more-actions`, `more-actions-unsaved`, `delete-confirm`, `delete-failed`, and `delete-confirm-saved`.
 - Workflow editor, Generate: `workflow-editor/generate-starting`, `generate-working`, `generate-ready`, `generate-failed`.
 - Workflows, New workflow: `workflows/new-menu`, `generate`, `generate-refused`, `generate-uncertain`, and `generate-builder-options`.
-- Workflow run, Messages and goal: `workflow-run/orchestrator-selected`, `orchestrator-steering-open`, `orchestrator-steering-unavailable`, `orchestrator-steering-waiting`, `orchestrator-steering-cancelling` and `orchestrator-steering-unknown`, `node-message-queued`, `node-message-refused`, `node-message-unavailable`, `messages-unsupported`, `revise-goal`, `goal-revised`, `revise-goal-unavailable`, `revise-goal-answered-elsewhere`, `revise-goal-failed`.
+- Workflow run, Messages and goal: `workflow-run/orchestrator-selected`, `orchestrator-steering-open`, `orchestrator-steering-unavailable`, `orchestrator-steering-waiting` (replaced on 2026-12-08), `orchestrator-steering-cancelling` and `orchestrator-steering-unknown`, `node-message-queued`, `node-message-refused`, `node-message-unavailable`, `messages-unsupported`, `revise-goal`, `goal-revised`, `revise-goal-unavailable`, `revise-goal-answered-elsewhere`, `revise-goal-failed`.
 - Resources, Resource states: `resources/not-enabled`, `unsupported`, `unavailable`, `unavailable-permission`, `empty`, `stale`, `over-capacity`.
 - Statistics, Statistics states: `statistics/empty`, `error`, `stale`, `partial-accounting`, `unsupported`.
 
@@ -159,7 +159,7 @@ Eight Needs you states approved by the owner on 2026-11-17 (“Approve these car
 
 ## Workflow run questions
 
-Fourteen states of the workflow run, each with a `-minimum` twin, drawn as answers to four open questions and decided by the owner on 2026-11-20 (relayed by the coordinator after the drawings were seen). Approved: run top bar `workflow-run/topbar-no-more` ([record](decisions/run-top-bar.md)); Run pane `parallel-run-pane`, `parallel-run-pane-collapsed`, `graph-no-selection` ([record](decisions/parallel-run-pane.md)); Messages and goal `orchestrator-steering-stale`, `-expired`, `-dismissing`, `-dismissed`, `-command-refused` ([record](decisions/orchestrator-steering-held.md)); run message locks `lanes-completed`, `lanes-cancelling`, `cancelled-node-locked`, `cancelled-orchestrator-locked`, `lanes-unsupported` ([record](decisions/run-message-locks.md)). The run pane toggle is new behaviour the owner chose to add. Four top bar states the owner did not choose are retired and open `topbar-no-more`. The approved `orchestrator-steering-open`, `-waiting` and `-unknown` carry a Dismiss action since the same day. Each derives from an approved run state by exact swap.
+Fourteen states of the workflow run, each with a `-minimum` twin, drawn as answers to four open questions and decided by the owner on 2026-11-20 (relayed by the coordinator after the drawings were seen). Approved: run top bar `workflow-run/topbar-no-more` ([record](decisions/run-top-bar.md)); Run pane `parallel-run-pane`, `parallel-run-pane-collapsed`, `graph-no-selection` ([record](decisions/parallel-run-pane.md)); Messages and goal `orchestrator-steering-stale`, `-expired`, `-dismissing`, `-dismissed`, `-command-refused` ([record](decisions/orchestrator-steering-held.md)); run message locks `lanes-completed`, `lanes-cancelling`, `cancelled-node-locked`, `cancelled-orchestrator-locked`, `lanes-unsupported` ([record](decisions/run-message-locks.md)). The run pane toggle is new behaviour the owner chose to add. The earlier top bar routes open the approved `orchestrator-attention` state and its minimum twin. The approved `orchestrator-steering-open`, `-waiting` and `-unknown` carry a Dismiss action since the same day. Each derives from an approved run state by exact swap.
 
 ## Task Detail and workflow approval disclosures
 
@@ -236,6 +236,6 @@ The earlier `name-required` reference remains available; no saved-workflow renam
 See the [design record](decisions/workflow-first-save-name.md) for the source anchor,
 interaction semantics and verification limits.
 
-## Orchestrator attention redraws
+## Orchestrator attention cue
 
-Provisional, not approved: `workflow-run/orchestrator-attention` and `workflow-run/orchestrator-attention-minimum` show a run-level cue for a worker approval; `workflow-run/orchestrator-attention-waiting` shows the orchestrator itself awaiting the caller. The approved source states remain available.
+Approved by the owner on 2026-12-08. `workflow-run/orchestrator-attention` and `workflow-run/orchestrator-attention-minimum` show a run-level cue for a worker approval. `workflow-run/orchestrator-attention-waiting` shows the orchestrator awaiting the caller. [Decision record](decisions/README.md#orchestrator-attention-cue)

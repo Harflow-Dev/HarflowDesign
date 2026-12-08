@@ -208,6 +208,7 @@ test('every template is reached by a descriptor or is a base key a renderer read
   }
   // The approval states are derived from base templates; two of those bases (task/approval, menu-bar/busy) belong to retired routes.
   for (const derivation of HFV2.approvalDerivations) read.add(derivation.base);
+  for (const route of ['workflow-run/topbar-no-more', 'workflow-run/topbar-no-more-minimum', 'workflow-run/orchestrator-steering-waiting']) read.add(route);
   assert.ok(read.size >= 3, 'renderers read base templates');
   for (const key of read) assert.equal(typeof HFV2.templates[key], 'string', `a renderer reads ${key}`);
   for (const key of Object.keys(HFV2.templates)) assert.ok(reached.has(key) || read.has(key), `${key} is reached`);
@@ -479,7 +480,7 @@ test('aliases resolve old routes without shadowing or chaining, and land on a li
   // The retired runtime card draft (2026-11-14) was a provisional route with no earlier name either.
   // Composer-edge states are new provisional companions and have no earlier route identity.
   const nameless = new Set(['sidebar/centered-expanded', 'new-task/centered-starting', 'harness-runtime/installing-sidebar']);
-  assert.equal(entries.length, descriptors.filter(d => d.renderer && !d.skeleton && d.renderer !== 'transcript' && d.renderer !== 'messages' && d.renderer !== 'workflowQuestions' && d.renderer !== 'workflowNaming' && d.renderer !== 'runQuestions' && d.renderer !== 'rootApprovals' && d.renderer !== 'composerEdge' && d.renderer !== 'inspectorApprovals' && d.renderer !== 'engineRuntime' && d.renderer !== 'menuBarPopover' && !(d.renderer === 'm05' && NEW_M05_MOUNTS.has(d.mount)) && !(d.renderer === 'm04' && redrawMounts.has(d.mount))).length + retired.filter(e => e.renderer && !nameless.has(e.route)).length, 'every renderer route has exactly one old route, retired ones included, except new companions and redraws');
+  assert.equal(entries.length, descriptors.filter(d => d.renderer && !d.skeleton && d.renderer !== 'transcript' && d.renderer !== 'messages' && d.renderer !== 'workflowQuestions' && d.renderer !== 'workflowNaming' && d.renderer !== 'runQuestions' && d.renderer !== 'rootApprovals' && d.renderer !== 'composerEdge' && d.renderer !== 'inspectorApprovals' && d.renderer !== 'engineRuntime' && d.renderer !== 'menuBarPopover' && !(d.renderer === 'm05' && NEW_M05_MOUNTS.has(d.mount)) && !(d.renderer === 'm04' && redrawMounts.has(d.mount))).length + retired.filter(e => e.renderer && !nameless.has(e.route) && e.route !== 'workflow-run/topbar-no-more-minimum').length, 'every renderer route has exactly one old route, retired ones included, except new companions and redraws');
   for (const [old, target] of entries) {
     assert.match(old, /^[a-z0-9-]+\/[a-z0-9-]+$/);
     assert.ok(!routeSet.has(old), `${old} is an alias and must not also be canonical`);
@@ -523,7 +524,7 @@ test('resolveRoute canonicalises old routes and keeps the appearance suffix', ()
 
 test('redirects send retired routes to live states and obey their invariants', () => {
   const entries = Object.entries(redirects);
-  assert.equal(entries.length, 44);
+  assert.equal(entries.length, 47);
   assert.deepEqual(Array.from(retired, e => e.route).sort(), entries.map(([from]) => from).sort(), 'every redirect is a recorded retirement');
   for (const [from, to] of entries) {
     assert.match(from, /^[a-z0-9-]+\/[a-z0-9-]+$/);
@@ -545,7 +546,8 @@ test('redirects send retired routes to live states and obey their invariants', (
       continue;
     }
     const cloned = rendererReads().has(entry.template);
-    assert.equal(typeof HFV2.templates[entry.template] === 'string', cloned, `${entry.template} stays only when a renderer clones it`);
+    const attentionBase = ['workflow-run/topbar-no-more', 'workflow-run/topbar-no-more-minimum', 'workflow-run/orchestrator-steering-waiting'].includes(entry.template);
+    assert.equal(typeof HFV2.templates[entry.template] === 'string', cloned || attentionBase, `${entry.template} stays only when a renderer clones it`);
     assert.ok(!(entry.template in HFV2.componentDocs), `${entry.template} keeps no guide`);
     if (entry.renderer) assert.equal(HFV2.routeFor(entry.renderer, entry.mount), entry.route, 'generated links still produce the retired route');
   }
@@ -603,6 +605,7 @@ test('retired states are gone from the registry; superseded-state handling no lo
     'statistics/all-time',
     'task/activity-capacity', 'task/activity-integrity-failed', 'task/activity-loading', 'task/activity-observed', 'task/activity-partial', 'task/activity-reconnecting',
     'task/activity-sources', 'task/activity-unavailable', 'task/approval', 'task/done', 'task/failed', 'task/running',
+    'workflow-run/orchestrator-steering-waiting', 'workflow-run/topbar-no-more', 'workflow-run/topbar-no-more-minimum',
     ...['topbar-started', 'topbar-counts', 'topbar-more-actions', 'topbar-more-actions-disabled'].flatMap(id => [`workflow-run/${id}`, `workflow-run/${id}-minimum`])
   ].sort());
   for (const entry of retired) {
@@ -726,7 +729,6 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
     'workflow-run/root-approval-single', 'workflow-run/root-approval-single-minimum',
     'workflow-run/root-approval-five', 'workflow-run/root-approval-five-minimum',
     'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum',
-    'workflow-run/orchestrator-attention', 'workflow-run/orchestrator-attention-minimum', 'workflow-run/orchestrator-attention-waiting',
     'settings/over-runtime-gate', 'settings/harnesses-over-runtime-gate', 'settings/over-runtime-gate-rail', 'harness-runtime/install-required-rail'
   ];
   assert.equal(descriptors.filter(d => d.status === 'provisional').length, provisional.length);
@@ -1036,10 +1038,7 @@ const DECISION = { 'new-task': 'Centered composer', sidebar: 'Sidebar', task: 'T
 const PENDING_PAIRS = [
   { older: 'parallel-group/loading', newer: 'parallel-group/loading-known-title' },
   { older: 'parallel-group/loading-minimum', newer: 'parallel-group/loading-known-title-minimum' },
-  { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' },
-  { older: 'workflow-run/topbar-no-more', newer: 'workflow-run/orchestrator-attention' },
-  { older: 'workflow-run/topbar-no-more-minimum', newer: 'workflow-run/orchestrator-attention-minimum' },
-  { older: 'workflow-run/orchestrator-steering-waiting', newer: 'workflow-run/orchestrator-attention-waiting' }
+  { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' }
 ];
 // The drafts the owner approved on 2026-11-15, with the decision name of each approval line.
 const APPROVED_1115 = [
@@ -1053,7 +1052,7 @@ const APPROVED_1115 = [
   ['new-task/centered-model-default', 'Model picker']
 ];
 const STILL_PROVISIONAL = ['task/loading-known-title', 'task/loading-pane-known-title', ...PENDING_PAIRS.map(pair => pair.newer)];
-test('six redraws are pending, the workflow name and parallel group loading titles, and the drafts approved on 2026-11-15 are approved with their own approval', () => {
+test('three loading redraws are pending, and the drafts approved on 2026-11-15 are approved with their own approval', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(pending)), PENDING_PAIRS);
   assert.ok(!routeSet.has('new-task/centered-starting'), 'the earlier starting state is retired');
   assert.equal(stateOfRoute('new-task/centered-starting-plain')[1].status, 'approved');
@@ -1086,6 +1085,24 @@ test('six redraws are pending, the workflow name and parallel group loading titl
   assert.equal(HFV2.resolveRoute('#app-states/setup/dark'), '#harness-runtime/install-required/dark');
   assert.ok(read(path.join(v2, 'docs', 'decisions', 'README.md')).includes('| `app-states/setup` | `harness-runtime/install-required` |'), 'the retired designs table lists app-states/setup');
   assert.ok(routeSet.has('harness-runtime/install-required'), 'the replacement is a live state');
+  const attentionApproval = { by: 'the owner', date: '2026-12-08', decision: 'Orchestrator attention cue' };
+  for (const [source, target] of [
+    ['workflow-run/topbar-no-more', 'workflow-run/orchestrator-attention'],
+    ['workflow-run/topbar-no-more-minimum', 'workflow-run/orchestrator-attention-minimum'],
+    ['workflow-run/orchestrator-steering-waiting', 'workflow-run/orchestrator-attention-waiting']
+  ]) {
+    assert.equal(stateOfRoute(source)[1], null, `${source} is retired`);
+    assert.equal(typeof HFV2.templates[source], 'string', `${source} remains as a derivation template`);
+    assert.ok(!(source in HFV2.componentDocs), `${source} has no catalog guide`);
+    assert.equal(HFV2.routeRedirects[source], target);
+    const [family, state] = stateOfRoute(target);
+    assert.ok(state, `${target} is registered`);
+    assert.equal(state.status, 'approved');
+    assert.deepEqual({ ...state.approval }, attentionApproval);
+    assert.ok(!pending.some(pair => pair.older === source || pair.newer === target));
+    for (const suffix of ['', '/light', '/dark']) assert.equal(HFV2.resolveRoute(`#${source}${suffix}`), `#${target}${suffix}`);
+  }
+  assert.equal(HFV2.routeFor('runQuestions', 'topbar-no-more-minimum'), 'workflow-run/topbar-no-more-minimum');
   for (const pair of PENDING_PAIRS) {
     for (const route of [pair.older, pair.newer]) assert.ok(routeSet.has(route), `${route} stays listed`);
     assert.equal(stateOfRoute(pair.older)[1].status, 'approved', `${pair.older} keeps its approval`);
@@ -1198,15 +1215,18 @@ test('the 16 redraws are approved by the owner on 2026-11-08, the starting state
   for (const [, newer] of TRANSCRIPT_REDRAWS) assert.equal(stateOfRoute(newer)[1].group, 'Transcript');
 });
 
-test('18 states are retired by the redraws and 20 redirects point at the redraws, in one hop with suffix and view kept', () => {
+test('21 states are retired by the redraws and 23 redirects point at the redraws, in one hop with suffix and view kept', () => {
   const expected = {
     ...Object.fromEntries([...COMPOSER_REDRAWS, ...SHELL_REDRAWS, ...TRANSCRIPT_REDRAWS]),
+    'workflow-run/topbar-no-more': 'workflow-run/orchestrator-attention',
+    'workflow-run/topbar-no-more-minimum': 'workflow-run/orchestrator-attention-minimum',
+    'workflow-run/orchestrator-steering-waiting': 'workflow-run/orchestrator-attention-waiting',
     'sidebar/expanded': 'new-task/centered-empty',
     'sidebar/centered-expanded': 'new-task/centered-empty',
     'new-task/sidebar-collapsed': 'sidebar/centered-collapsed',
     'new-task/harness-menu': 'new-task/centered-harness-open'
   };
-  assert.equal(Object.keys(expected).length, 20);
+  assert.equal(Object.keys(expected).length, 23);
   for (const [from, to] of Object.entries(expected)) {
     assert.equal(redirects[from], to, from);
     assert.ok(routeSet.has(to) && !(to in redirects), `${to} is a live state`);
@@ -1236,7 +1256,7 @@ test('18 states are retired by the redraws and 20 redirects point at the redraws
   assert.equal(stateOfRoute('harness-runtime/updating')[1].status, 'approved', 'the redirect target is approved');
   assert.ok(!('m04-proposal/runtime-installing-sidebar' in HFV2.templates), 'the retired draft keeps no template');
   for (const suffix of SUFFIXES) assert.equal(HFV2.resolveRoute(`#harness-runtime/installing-sidebar${suffix}`), `#harness-runtime/updating${suffix}`);
-  for (const entry of retired.filter(e => !(e.pins || '').includes('3f12d29') && !(e.pins || '').includes('854caae') && !(e.pins || '').includes('d82b59f') && !(e.pins || '').includes('4ff7d83') && !(e.pins || '').includes('9709483') && !(e.pins || '').includes('eadd22d') && !(e.pins || '').includes('3101abe') && !(e.pins || '').includes('be78fa4') && !(e.pins || '').includes('344d56f'))) assert.ok(/at 17739e4/.test(entry.pins), `${entry.route} keeps its generated pins`);
+  for (const entry of retired.filter(e => !(e.pins || '').includes('3f12d29') && !(e.pins || '').includes('854caae') && !(e.pins || '').includes('d82b59f') && !(e.pins || '').includes('4ff7d83') && !(e.pins || '').includes('9709483') && !(e.pins || '').includes('eadd22d') && !(e.pins || '').includes('dbb933a') && !(e.pins || '').includes('3101abe') && !(e.pins || '').includes('be78fa4') && !(e.pins || '').includes('344d56f'))) assert.ok(/at 17739e4/.test(entry.pins), `${entry.route} keeps its generated pins`);
   const statisticsPeriodRetired = retired.find(e => e.route === 'statistics/all-time');
   assert.equal(statisticsPeriodRetired.redirect, 'statistics/overview');
   assert.equal(statisticsPeriodRetired.basis, 'Owner decision 2026-11-21: Statistics offers only 7 days and 30 days, with 30 days selected by default');

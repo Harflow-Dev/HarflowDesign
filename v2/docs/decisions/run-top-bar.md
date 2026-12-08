@@ -2,6 +2,8 @@
 
 Status: **Approved by the owner on 2026-11-20** (relayed by the coordinator; the owner viewed the drawings first), approved in the commit titled "Approve the workflow-run question states". The states were drawn in commit `eadd22d` as the answer to the first open question of the Mac workflow run receipt (HarflowMac `docs/migration-receipts/M09.md`, "Open owner questions"): the run top bar ("Step N of M" and its More actions menu).
 
+The [orchestrator attention decision](README.md#orchestrator-attention-cue) of 2026-12-08 retains the chosen top bar and sidebar metadata in `workflow-run/orchestrator-attention` and its minimum twin. The earlier top bar routes now open those states directly.
+
 ## Owner answers (2026-11-20)
 
 1. Counter form: the started line, "Run started {time} · {repo}".
@@ -35,7 +37,7 @@ All routes support light and dark, and the approved state has a `-minimum` twin 
 
 ## Not chosen
 
-Retired on 2026-11-20; each route and its `-minimum` twin opens `workflow-run/topbar-no-more` (or its twin) through `v2/scripts/supersessions.js`, and the old drawings stay in Git at `eadd22d`:
+Retired on 2026-11-20. Each route and its `-minimum` twin originally opened `workflow-run/topbar-no-more` or its twin through `v2/scripts/supersessions.js`. The old drawings stay in Git at `eadd22d`:
 
 - `workflow-run/topbar-started`: the started line with a More actions icon button kept. The owner chose no menu.
 - `workflow-run/topbar-counts`: "Run started 02:00 · 4 finished · 1 active". The owner chose the started line.

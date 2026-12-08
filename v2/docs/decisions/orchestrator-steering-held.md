@@ -2,6 +2,8 @@
 
 Status: **Approved by the owner on 2026-11-20** (relayed by the coordinator; the owner viewed the drawings first), approved in the commit titled "Approve the workflow-run question states". `orchestrator-steering-command-refused` (with its `-minimum` twin), drawn on these answers, was approved by the owner on 2026-11-20 after viewing it in the browser ("Approve and push", relayed by the coordinator), in the commit titled "Approve the refused orchestrator conversation state". Nothing in this record is provisional. The held states were drawn in commit `eadd22d` as the answer to the third open question of the Mac workflow run receipt (HarflowMac `docs/migration-receipts/M09.md`): the stale, expired and Dismiss states of orchestrator steering. All wording is design wording.
 
+The [orchestrator attention decision](README.md#orchestrator-attention-cue) of 2026-12-08 replaces the waiting preview with `workflow-run/orchestrator-attention-waiting`. It retains the question, reply field and Dismiss control.
+
 ## Owner answers (2026-11-20)
 
 1. Yes: Dismiss appears on the approved held states (open, waiting, unknown).

@@ -5,8 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-// Workflow run, resources and statistics states (approved 2026-11-15, except the three steering states drawn on that decision): registration, derivation from their approved
-// bases, the copy they carry and the links they use.
+// Workflow run, resources and statistics states (approved 2026-11-15, except the orchestrator waiting redraw approved on 2026-12-08): registration, derivation from their approved bases, the copy they carry and the links they use.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const scriptsDir = path.join(root, 'v2', 'scripts');
 const OURS = ['states-run-actions.js', 'states-capacity-gaps.js'];
@@ -63,10 +62,20 @@ const stateOf = route => { const [family, id] = route.split('/'); return H.findS
 
 test('every state is registered (approved), in its group, and listed in gapStates', () => {
   assert.equal(ROUTES.length, 27);
+  assert.equal(ROUTES.filter(route => route !== 'workflow-run/orchestrator-steering-waiting').length, 26);
   for (const route of ROUTES) {
     const [group] = STATES[route];
     const [family] = route.split('/');
     const state = stateOf(route);
+    if (route === 'workflow-run/orchestrator-steering-waiting') {
+      assert.equal(state, null, 'the earlier waiting state is retired after redraw approval');
+      assert.ok(!H.gapStates.includes(route), 'the retired route is no longer listed as a gap state');
+      assert.equal(H.routeRedirects[route], 'workflow-run/orchestrator-attention-waiting');
+      assert.equal(H.describe('workflow-run/orchestrator-attention-waiting').status, 'approved');
+      assert.equal(typeof H.templates[route], 'string', 'the old template remains for the approved redraw');
+      assert.equal(H.componentDocs[route], undefined, 'the old guide is removed');
+      continue;
+    }
     assert.ok(state, `${route} is registered`);
     assert.equal(state.status, 'approved', route);
     assert.deepEqual(JSON.parse(JSON.stringify(state.approval)), APPROVAL, route);
@@ -87,6 +96,10 @@ test('every state is registered (approved), in its group, and listed in gapState
 test('catalog text carries no milestone, proposal or gap vocabulary', () => {
   for (const route of ROUTES) {
     const state = stateOf(route);
+    if (route === 'workflow-run/orchestrator-steering-waiting') {
+      assert.equal(state, null);
+      continue;
+    }
     for (const text of [state.id, state.title, state.description, state.group, state.approvalNote || '', H.componentDocs[route].replace(/<[^>]*>/g, ' ')]) {
       assert.ok(!NAMING_RULE.test(text), `${route}: ${text.slice(0, 80)}`);
     }
@@ -175,7 +188,8 @@ test('statistics loading period chrome contains only the current ranges', () => 
 test('every hash link resolves to a registered route or an allowed inert link', () => {
   const routeSet = new Set(H.stateKeys());
   for (const route of ROUTES) {
-    const hrefs = [...H.templates[route].matchAll(/href="(#[^"]*)"/g)].concat([...H.componentDocs[route].matchAll(/href="(#[^"]*)"/g)]);
+    const guide = H.componentDocs[route] || '';
+    const hrefs = [...H.templates[route].matchAll(/href="(#[^"]*)"/g)].concat([...guide.matchAll(/href="(#[^"]*)"/g)]);
     for (const [, href] of hrefs) {
       if (INERT_LINKS.has(href)) continue;
       assert.match(href, /^#[a-z0-9-]+\/[a-z0-9-]+(\/(light|dark|system))?$/, `${route}: ${href}`);

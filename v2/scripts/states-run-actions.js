@@ -79,6 +79,7 @@
         return value;
       }
     });
+    if (state.templateOnly) return;
     var meta = Object.assign({ id: id, group: GROUP }, state);
     meta.status = 'approved';
     meta.approval = APPROVAL;
@@ -192,6 +193,7 @@
     var open = Object.assign({}, ORCH_COMPOSER, { placeholder: 'Reply to the orchestrator' });
     return replacePane(html, base, orchestratorPane(parts.concat([DISMISS_ROW]), composer(open)));
   }, {
+    templateOnly: true,
     title: 'Orchestrator waiting for you',
     description: 'The orchestrator answered with a question to the person. The composer is open, with a caption that a reply is needed.'
   }, 'The orchestrator pane in the engine state <code>awaiting_caller</code>: the reply of the orchestrator is a question and the conversation waits for the person. The caption and the composer placeholder are design wording; the question is fixture text. Dismiss was added to this state by the owner on 2026-11-20.');

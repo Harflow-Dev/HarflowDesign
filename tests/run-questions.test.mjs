@@ -6,8 +6,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-// The workflow run drawings for the four questions the owner decided on 2026-11-20: registration, derivation from their
-// approved bases, the copy they carry, the retired top bar states and their decision records. All are approved.
+// The workflow run drawings for the four questions the owner decided on 2026-11-20, with the top bar redraw recorded separately on 2026-12-08.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const scriptsDir = path.join(root, 'v2', 'scripts');
 
@@ -53,13 +52,26 @@ const RETIRED = ['topbar-started', 'topbar-counts', 'topbar-more-actions', 'topb
 const family = H.findFamily('workflow-run');
 const read = id => H.templates[`workflow-run/${id}`];
 
-test('fourteen states, each with a minimum twin, are registered in their groups; all approved', () => {
+test('thirteen states, each with a minimum twin, are registered in their groups; all approved', () => {
   assert.equal(IDS.length, 14);
+  assert.equal(IDS.filter(id => id !== 'topbar-no-more').length, 13);
   assert.deepEqual(PROVISIONAL, []);
-  assert.equal(H.runQuestionStates.length, 28);
+  assert.equal(H.runQuestionStates.length, 26);
   for (const id of IDS) {
     const [group, , record] = STATES[id];
     const full = H.findState(family, id), small = H.findState(family, id + '-minimum');
+    if (id === 'topbar-no-more') {
+      assert.equal(full, null, 'the earlier top bar state is retired');
+      assert.equal(small, null, 'the earlier minimum top bar state is retired');
+      assert.equal(H.routeRedirects['workflow-run/topbar-no-more'], 'workflow-run/orchestrator-attention');
+      assert.equal(H.routeRedirects['workflow-run/topbar-no-more-minimum'], 'workflow-run/orchestrator-attention-minimum');
+      for (const route of ['workflow-run/topbar-no-more', 'workflow-run/topbar-no-more-minimum']) {
+        assert.equal(typeof H.templates[route], 'string', `${route} remains available to derive the approved preview`);
+        assert.equal(H.componentDocs[route], undefined, `${route} has no public guide`);
+        assert.ok(!H.runQuestionStates.includes(route), `${route} is not in the registered source inventory`);
+      }
+      continue;
+    }
     assert.ok(full && small, id);
     assert.equal(full.group, group, id);
     assert.equal(small.group, 'Minimum window', id);
@@ -108,6 +120,9 @@ test('the chosen run top bar replaces the step count and keeps no More actions',
   assert.ok(!html.includes('More actions'), 'no More actions button');
   assert.ok(html.includes('Pause</button>') && html.includes('>Cancel run</button>'));
   assert.ok(!/right pane/i.test(html), 'the step pane is the approved one, so it draws no run pane toggle');
+  const approved = H.templates['workflow-run/orchestrator-attention'];
+  assert.ok(approved.includes('hd-orchestrator-attention') && approved.includes('Run needs you'));
+  assert.equal(H.describe('workflow-run/orchestrator-attention').status, 'approved');
 });
 
 test('the four top bar states the owner did not choose are retired and open the chosen one', () => {
@@ -117,14 +132,21 @@ test('the four top bar states the owner did not choose are retired and open the 
     assert.ok(!routes.has(route), `${route} is no longer registered`);
     assert.ok(!(route in H.templates), `${route} keeps no template`);
     assert.ok(!(route in H.componentDocs), `${route} keeps no guide`);
-    assert.equal(H.routeRedirects[route], `workflow-run/topbar-no-more${suffix}`);
-    assert.equal(H.resolveRoute(`#${route}/dark`), `#workflow-run/topbar-no-more${suffix}/dark`);
+    const target = `workflow-run/orchestrator-attention${suffix}`;
+    assert.equal(H.routeRedirects[route], target);
+    assert.equal(H.resolveRoute(`#${route}/dark`), `#${target}/dark`);
     const entry = H.retired.find(e => e.route === route);
     assert.equal(entry.pins, `${route} at eadd22d`);
     assert.match(entry.basis, /^Owner decision 2026-11-20: /);
     assert.ok(!H.runQuestionStates.includes(route));
   }
-  assert.ok(routes.has('workflow-run/topbar-no-more') && routes.has('workflow-run/topbar-no-more-minimum'));
+  for (const [source, target] of [['topbar-no-more', 'orchestrator-attention'], ['topbar-no-more-minimum', 'orchestrator-attention-minimum']]) {
+    const route = `workflow-run/${source}`;
+    assert.ok(!routes.has(route), `${route} is retired after approval`);
+    assert.equal(H.routeRedirects[route], `workflow-run/${target}`);
+    assert.ok(routes.has(`workflow-run/${target}`));
+    assert.equal(typeof H.templates[route], 'string', `${route} stays as a derivation template`);
+  }
   assert.ok(!('topbar-more-actions-disabled' in {}) && !Object.values(H.templates).some(html => typeof html === 'string' && html.includes('hd-rq-menu')), 'no menu markup remains');
 });
 
@@ -194,8 +216,15 @@ test('Dismiss is added to the approved open, waiting and unknown states and noth
   for (const id of amended) {
     const html = read(id);
     const state = H.findState(family, id);
-    assert.equal(state.status, 'approved');
-    assert.deepEqual({ ...state.approval }, { by: 'the owner', date: '2026-11-15', decision: 'Workflow and capacity states' }, `${id} keeps its approval`);
+    if (id === 'orchestrator-steering-waiting') {
+      assert.equal(state, null, 'the waiting state is retired by the approved redraw');
+      assert.equal(H.routeRedirects[`workflow-run/${id}`], 'workflow-run/orchestrator-attention-waiting');
+      assert.equal(H.describe('workflow-run/orchestrator-attention-waiting').status, 'approved');
+      assert.equal(H.componentDocs[`workflow-run/${id}`], undefined, 'the historical waiting guide is retired');
+    } else {
+      assert.equal(state.status, 'approved');
+      assert.deepEqual({ ...state.approval }, { by: 'the owner', date: '2026-11-15', decision: 'Workflow and capacity states' }, `${id} keeps its approval`);
+    }
     assert.equal(html.split(dismiss).length, 2, `${id} has one Dismiss`);
     // Removing the row leaves the approved drawing: the row is the last item of the conversation, before its section closes.
     const without = html.replace(dismiss, '');
@@ -203,8 +232,10 @@ test('Dismiss is added to the approved open, waiting and unknown states and noth
     assert.equal(crypto.createHash('sha1').update(without).digest('hex'), DIGESTS_EADD22D[id], `${id} without Dismiss is its eadd22d drawing`);
     assert.ok(!H.findState(family, id + '-minimum'), `${id} has no minimum twin`);
     assert.ok(html.indexOf(dismiss) < html.indexOf('<textarea id="msg-orchestrator"'), `${id} Dismiss is in the pane body, above the composer`);
-    assert.ok(H.componentDocs[`workflow-run/${id}`].includes('Dismiss was added'), `${id} guide names the amendment`);
-    assert.ok(H.componentDocs[`workflow-run/${id}`].startsWith('<p><strong>Approved by the owner · 2026-11-15.</strong>'));
+    if (id !== 'orchestrator-steering-waiting') {
+      assert.ok(H.componentDocs[`workflow-run/${id}`].includes('Dismiss was added'), `${id} guide names the amendment`);
+      assert.ok(H.componentDocs[`workflow-run/${id}`].startsWith('<p><strong>Approved by the owner · 2026-11-15.</strong>'));
+    }
   }
   for (const id of ['orchestrator-selected', 'orchestrator-steering-unavailable', 'orchestrator-steering-cancelling']) assert.ok(!read(id).includes('Dismiss'), `${id} is unchanged`);
 });
@@ -239,7 +270,7 @@ test('badges and glyphs are the canonical ones and the status words are in the c
 test('catalog text names the screen only and the guides link to existing records', () => {
   const records = new Set(Object.values(STATES).map(x => x[2]));
   assert.equal(records.size, 4);
-  for (const id of IDS) for (const state of [H.findState(family, id), H.findState(family, id + '-minimum')]) {
+  for (const id of IDS.filter(id => id !== 'topbar-no-more')) for (const state of [H.findState(family, id), H.findState(family, id + '-minimum')]) {
     for (const field of ['id', 'title', 'description', 'group', 'approvalNote']) assert.ok(!NAMING_RULE.test(state[field] || ''), `${state.id} ${field}`);
     if (state.approval) assert.ok(!NAMING_RULE.test(state.approval.decision), `${state.id} decision`);
     const guide = H.componentDocs[`workflow-run/${state.id}`];

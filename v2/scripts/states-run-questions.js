@@ -211,7 +211,7 @@
   // ---- Run top bar -----------------------------------------------------------------------------------------------
   function started(html, base) { return rowMeta(metaLine(html, STARTED, base), ELAPSED, base); }
   def({
-    id: 'topbar-no-more', base: NEEDS_YOU, kind: 'graph', group: G_TOPBAR, record: 'run-top-bar',
+    id: 'topbar-no-more', base: NEEDS_YOU, kind: 'graph', group: G_TOPBAR, record: 'run-top-bar', templateOnly: true,
     title: 'Run top bar · Run started line',
     description: 'The run top bar as the Mac draws it: Run started 02:00 · HarflowMCP, Pause and Cancel run, and no More actions button. The sidebar row shows the elapsed time.',
     build: function (html, base) { return swap(started(html, base), MORE_BUTTON, '', base); },
@@ -453,6 +453,7 @@
     lazy(route, make);
     lazy(minRoute, function () { return resize(make(), d.base); });
     KINDS[d.id + '-minimum'] = { kind: d.kind, run: !!d.run };
+    if (d.templateOnly) return;
     var record = '<a href="docs/decisions/' + d.record + '.md">Decision record</a>';
     var lead = d.provisional ? '<strong>Provisional, not approved.</strong>' : '<strong>Approved by the owner · ' + DECIDED + '.</strong>';
     docs[route] = '<p>' + lead + ' ' + d.guide + ' ' + record + '.</p>';
