@@ -235,3 +235,7 @@ Typing binds directly to the draft; blur retains text. Saved workflow titles rem
 The earlier `name-required` reference remains available; no saved-workflow rename is approved.
 See the [design record](decisions/workflow-first-save-name.md) for the source anchor,
 interaction semantics and verification limits.
+
+## Orchestrator attention redraws
+
+Provisional, not approved: `workflow-run/orchestrator-attention` and `workflow-run/orchestrator-attention-minimum` show a run-level cue for a worker approval; `workflow-run/orchestrator-attention-waiting` shows the orchestrator itself awaiting the caller. The approved source states remain available.

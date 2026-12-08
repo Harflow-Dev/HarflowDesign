@@ -1,0 +1,3 @@
+.hd-orchestrator-attention{border-color:var(--attention);background:var(--attention-subtle)}
+.hd-orchestrator-attention__cue{color:var(--text);font-weight:600}
+.hd-orchestrator-attention__cue .hd-i{color:var(--attention);flex:none}

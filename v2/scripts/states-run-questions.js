@@ -470,6 +470,8 @@
     }, status));
   });
 
+  KINDS['orchestrator-attention-minimum'] = KINDS['topbar-no-more-minimum'];
+
   H.RENDERERS.runQuestions = { api: 'runQuestions', wrapper: 'hdc-specimen' };
   // The twin is a template; the mount adds the minimum window treatments to the rendered frame and removes them again.
   H.runQuestions = {

@@ -175,9 +175,11 @@ test('no existing template changed: the digests equal those of the base commit a
     // The eleven new provisional composer-edge companions derive from existing task, lane and workflow states.
     ...['task/composer-edge', 'task/composer-edge-end', 'task/composer-edge-short', 'task/composer-edge-minimum', 'task/composer-edge-embedded',
       'parallel-group/composer-edge', 'parallel-group/composer-edge-minimum',
-      'workflow-run/composer-edge-parallel', 'workflow-run/composer-edge-parallel-minimum', 'workflow-run/composer-edge-graph', 'workflow-run/composer-edge-graph-minimum']
+      'workflow-run/composer-edge-parallel', 'workflow-run/composer-edge-parallel-minimum', 'workflow-run/composer-edge-graph', 'workflow-run/composer-edge-graph-minimum'],
+    // The provisional orchestrator attention companions are new static template routes.
+    'workflow-run/orchestrator-attention', 'workflow-run/orchestrator-attention-minimum', 'workflow-run/orchestrator-attention-waiting'
   ];
-  assert.equal(added.length, 22 + 20 + 24 + 2 + 6 + HFV2.gapStates.length + 8 + 5 + 8 + 28 + 10 + 10 + 6 + 11 + 26 + 19 + 33 + 9 + 4);
+  assert.equal(added.length, 22 + 20 + 24 + 2 + 6 + HFV2.gapStates.length + 8 + 5 + 8 + 28 + 10 + 10 + 6 + 11 + 26 + 19 + 33 + 9 + 4 + 3);
   assert.equal(HFV2.runQuestionStates.length, 28);
   // app-states/setup is removed with its retired state (owner decision 2026-11-23, O2).
   const removed = ['m04-proposal/centered-starting', 'app-states/setup', 'app-states/engine-error'];
@@ -493,13 +495,17 @@ test('every static template with a sidebar has the top, nav, sections and foot s
     'workflow-run/inspector-approvals-settled', 'workflow-run/inspector-approvals-settled-minimum',
     'workflow-run/inspector-approvals-steering', 'workflow-run/inspector-approvals-steering-minimum'
   ];
+  const orchestratorAttentionSidebarTemplates = [
+    'workflow-run/orchestrator-attention', 'workflow-run/orchestrator-attention-minimum', 'workflow-run/orchestrator-attention-waiting'
+  ];
   for (const key of inspectorApprovalSidebarTemplates) assert.ok(keys.includes(key), `${key} retains the shared sidebar structure`);
   for (const key of composerEdgeSidebarTemplates) assert.ok(keys.includes(key), `${key} retains the shared sidebar structure`);
+  for (const key of orchestratorAttentionSidebarTemplates) assert.ok(keys.includes(key), `${key} retains the shared sidebar structure`);
   for (const key of WORKFLOW_QUESTION_TEMPLATES) assert.ok(keys.includes(key), `${key} retains the shared sidebar structure`);
   // The twelve Settings states, the two refresh failures and the unusable store (each with its twin) keep the shared sidebar structure.
   const engineRuntimeSettingsTemplates = [...HFV2.engineRuntimeStates.filter(key => !HFV2.engineRuntimeSidebarStates.includes(key)), ...HFV2.harnessSettingsStates.filter(key => HFV2.templates[key].includes('<aside class="hd-sidebar"')), ...HFV2.notificationStates.filter(key => HFV2.templates[key].includes('<aside class="hd-sidebar"'))]; // the states drawn behind a dialog mark the sidebar inert and are not counted
   for (const key of engineRuntimeSettingsTemplates) assert.ok(keys.includes(key), `${key} retains the shared sidebar structure`);
-  assert.equal(keys.length, 58 + 8 + HFV2.gapStates.filter(k => HFV2.templates[k].includes('<aside class="hd-sidebar"')).length + WORKFLOW_NAMING_TEMPLATES.length + HFV2.runQuestionStates.length + 6 + composerEdgeSidebarTemplates.length + inspectorApprovalSidebarTemplates.length + engineRuntimeSettingsTemplates.length);
+  assert.equal(keys.length, 58 + 8 + HFV2.gapStates.filter(k => HFV2.templates[k].includes('<aside class="hd-sidebar"')).length + WORKFLOW_NAMING_TEMPLATES.length + HFV2.runQuestionStates.length + 6 + composerEdgeSidebarTemplates.length + inspectorApprovalSidebarTemplates.length + orchestratorAttentionSidebarTemplates.length + engineRuntimeSettingsTemplates.length);
   const odd = [];
   for (const key of keys) {
     const kids = sidebarChildren(HFV2.templates[key]);

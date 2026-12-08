@@ -78,13 +78,16 @@
   // Redraws awaiting owner approval. Both states of a pair stay listed. On sign-off the pair moves into
   // RETIRED above, the earlier state, its templates and guides are removed, and a redirect that already
   // targets the earlier state is repointed to the redraw. The catalog notes each pair outside the specimen.
-  // Three pairs are waiting: the parallel group loading states show the group title, which is always known, instead
-  // of a shimmering block. The exact-action approval and the two menu bar relabels were approved on 2026-11-15 and
+  // Six pairs are waiting: three parallel group loading states show the known group title, and three workflow run
+  // states add an orchestrator attention cue. The exact-action approval and two menu bar relabels were approved on 2026-11-15 and
   // retired the earlier states above; the base templates task/approval and menu-bar/busy stay in HFV2.templates
   // because the approval states derive from them.
   HFV2.pendingRedraw = [
     { older: 'parallel-group/loading', newer: 'parallel-group/loading-known-title' },
     { older: 'parallel-group/loading-minimum', newer: 'parallel-group/loading-known-title-minimum' },
-    { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' }
+    { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' },
+    { older: 'workflow-run/topbar-no-more', newer: 'workflow-run/orchestrator-attention' },
+    { older: 'workflow-run/topbar-no-more-minimum', newer: 'workflow-run/orchestrator-attention-minimum' },
+    { older: 'workflow-run/orchestrator-steering-waiting', newer: 'workflow-run/orchestrator-attention-waiting' }
   ];
 })();

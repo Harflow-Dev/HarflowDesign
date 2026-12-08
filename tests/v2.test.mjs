@@ -705,7 +705,7 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
   assert.deepEqual(Array.from(descriptors.filter(d => d.state.approval && d.state.approval.date === '2026-11-29').map(d => d.route)).sort(), Array.from(routes).map(id => 'task/' + id).sort());
   // The provisional set is the set before this approval minus these fifteen: the M05 redraw mounts and their
   // minimum twins, the known-title loading states, the composer-edge companions, and the selected-inspector
-  // and root-pane approval companions.
+  // root-pane approval companions, and three run attention companions.
   const provisional = [
     'task/changes-inline', 'task/changes-inline-minimum',
     'task/events-result-usage', 'task/events-result-usage-minimum',
@@ -726,6 +726,7 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
     'workflow-run/root-approval-single', 'workflow-run/root-approval-single-minimum',
     'workflow-run/root-approval-five', 'workflow-run/root-approval-five-minimum',
     'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum',
+    'workflow-run/orchestrator-attention', 'workflow-run/orchestrator-attention-minimum', 'workflow-run/orchestrator-attention-waiting',
     'settings/over-runtime-gate', 'settings/harnesses-over-runtime-gate', 'settings/over-runtime-gate-rail', 'harness-runtime/install-required-rail'
   ];
   assert.equal(descriptors.filter(d => d.status === 'provisional').length, provisional.length);
@@ -1035,7 +1036,10 @@ const DECISION = { 'new-task': 'Centered composer', sidebar: 'Sidebar', task: 'T
 const PENDING_PAIRS = [
   { older: 'parallel-group/loading', newer: 'parallel-group/loading-known-title' },
   { older: 'parallel-group/loading-minimum', newer: 'parallel-group/loading-known-title-minimum' },
-  { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' }
+  { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' },
+  { older: 'workflow-run/topbar-no-more', newer: 'workflow-run/orchestrator-attention' },
+  { older: 'workflow-run/topbar-no-more-minimum', newer: 'workflow-run/orchestrator-attention-minimum' },
+  { older: 'workflow-run/orchestrator-steering-waiting', newer: 'workflow-run/orchestrator-attention-waiting' }
 ];
 // The drafts the owner approved on 2026-11-15, with the decision name of each approval line.
 const APPROVED_1115 = [
@@ -1049,7 +1053,7 @@ const APPROVED_1115 = [
   ['new-task/centered-model-default', 'Model picker']
 ];
 const STILL_PROVISIONAL = ['task/loading-known-title', 'task/loading-pane-known-title', ...PENDING_PAIRS.map(pair => pair.newer)];
-test('three redraws are pending, the workflow name and parallel group loading titles, and the drafts approved on 2026-11-15 are approved with their own approval', () => {
+test('six redraws are pending, the workflow name and parallel group loading titles, and the drafts approved on 2026-11-15 are approved with their own approval', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(pending)), PENDING_PAIRS);
   assert.ok(!routeSet.has('new-task/centered-starting'), 'the earlier starting state is retired');
   assert.equal(stateOfRoute('new-task/centered-starting-plain')[1].status, 'approved');
@@ -1105,6 +1109,59 @@ test('three redraws are pending, the workflow name and parallel group loading ti
   // The base templates of the three retired routes stay: the approval states are derived from them.
   assert.equal(typeof HFV2.templates['task/approval'], 'string');
   assert.equal(typeof HFV2.templates['menu-bar/busy'], 'string');
+});
+
+test('orchestrator attention redraws preserve run controls and remove only stale orchestrator activity', () => {
+  const cases = [
+    ['workflow-run/topbar-no-more', 'workflow-run/orchestrator-attention', false],
+    ['workflow-run/topbar-no-more-minimum', 'workflow-run/orchestrator-attention-minimum', false],
+    ['workflow-run/orchestrator-steering-waiting', 'workflow-run/orchestrator-attention-waiting', true]
+  ];
+  function card(html, route) {
+    const start = html.indexOf('<button type="button" class="hd-node hd-node--orchestrator');
+    assert.ok(start >= 0, `${route}: orchestrator card exists`);
+    const close = html.indexOf('</button>', start);
+    assert.ok(close > start, `${route}: orchestrator card closes`);
+    assert.equal(html.indexOf('<button type="button" class="hd-node hd-node--orchestrator', start + 1), -1, `${route}: exactly one orchestrator card`);
+    return { start, end: close + '</button>'.length, markup: html.slice(start, close + '</button>'.length) };
+  }
+  for (const [baseRoute, route, waiting] of cases) {
+    const source = HFV2.templates[baseRoute], derived = HFV2.templates[route];
+    let base = source;
+    if (waiting) {
+      const redundantSummary = /<div style="display:flex;align-items:center;gap:var\(--space-2\);font-size:13px;line-height:18px;color:var\(--text-secondary\);"><span class="hd-glyph hd-glyph--running" aria-label="Running"><\/span><span>Orchestrator is choosing the next node…<\/span><\/div>/;
+      assert.match(base, redundantSummary, `${route}: source has the stale activity summary`);
+      base = base.replace(redundantSummary, '');
+      assert.doesNotMatch(derived, /Orchestrator is choosing the next node…/, `${route}: redundant activity summary is removed`);
+      for (const content of ['Skip the docs checker for this run; the docs did not change.', 'Reply to the orchestrator', 'Dismiss']) {
+        assert.ok(derived.includes(content), `${route}: preserves ${content}`);
+      }
+    }
+    const before = card(base, baseRoute), after = card(derived, route);
+    assert.equal(derived.slice(0, after.start), base.slice(0, before.start), `${route}: content before the card is unchanged`);
+    assert.equal(derived.slice(after.end), base.slice(before.end), `${route}: content after the card is unchanged`);
+
+    const originalClasses = /class="([^"]*)"/.exec(before.markup)[1].split(/\s+/);
+    const changedClasses = /class="([^"]*)"/.exec(after.markup)[1].split(/\s+/);
+    assert.ok(originalClasses.every(name => changedClasses.includes(name)), `${route}: original card classes remain`);
+    assert.ok(changedClasses.length <= originalClasses.length + 2, `${route}: card adds only a focused semantic style`);
+    assert.match(after.markup, new RegExp(`aria-label="Orchestrator, locked${waiting ? ', selected' : ''}, ${waiting ? 'needs you' : 'run needs you'}"`), `${route}: accessible name`);
+    if (waiting) assert.match(after.markup, /aria-pressed="true"/, `${route}: selected state remains pressed`);
+    assert.match(after.markup, /hd-i-hand[^>]*aria-hidden="true"/, `${route}: attention hand is decorative`);
+    assert.ok(after.markup.includes(waiting ? '>Needs you</div>' : '>Run needs you</div>'), `${route}: attention wording`);
+    if (waiting) {
+      assert.doesNotMatch(after.markup, /hd-glyph--running|Choosing the next node/, `${route}: stale running meta is replaced`);
+    } else {
+      assert.match(after.markup, /hd-glyph--running[^>]*aria-label="Running"/, `${route}: running meta remains`);
+      assert.match(after.markup, /Choosing the next node/, `${route}: running detail remains`);
+    }
+  }
+  const minimum = HFV2.describe('workflow-run/orchestrator-attention-minimum');
+  assert.equal(minimum.renderer, 'runQuestions');
+  assert.equal(minimum.mount, 'orchestrator-attention-minimum');
+  assert.equal(minimum.templateKey, 'workflow-run/orchestrator-attention-minimum');
+  assert.equal(HFV2.routeFor('runQuestions', 'topbar-no-more-minimum'), 'workflow-run/topbar-no-more-minimum', 'the approved minimum route keeps its mount identity');
+  assert.equal(HFV2.routeFor('runQuestions', 'orchestrator-attention-minimum'), 'workflow-run/orchestrator-attention-minimum', 'the provisional minimum has its own mount');
 });
 
 test('the 16 redraws are approved by the owner on 2026-11-08, the starting state on 2026-11-09 and the Model field of the open harness picker on 2026-11-15, with the decision of their screen', () => {
