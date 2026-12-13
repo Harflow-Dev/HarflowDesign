@@ -728,8 +728,7 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
     'workflow-run/inspector-approvals-steering', 'workflow-run/inspector-approvals-steering-minimum',
     'workflow-run/root-approval-single', 'workflow-run/root-approval-single-minimum',
     'workflow-run/root-approval-five', 'workflow-run/root-approval-five-minimum',
-    'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum',
-    'settings/over-runtime-gate', 'settings/harnesses-over-runtime-gate', 'settings/over-runtime-gate-rail', 'harness-runtime/install-required-rail'
+    'workflow-run/root-approval-several', 'workflow-run/root-approval-several-minimum'
   ];
   assert.equal(descriptors.filter(d => d.status === 'provisional').length, provisional.length);
   assert.deepEqual(Array.from(descriptors.filter(d => d.status === 'provisional').map(d => d.route)).sort(), [...provisional].sort());

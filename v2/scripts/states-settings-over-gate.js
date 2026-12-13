@@ -1,4 +1,4 @@
-/* Settings beside a runtime gate (Web). Provisional, not approved.
+/* Settings beside a runtime gate (Web). Approved by the owner on 2026-12-13.
    On the Web, Settings is a screen of the main window, so it has to sit beside the sidebar of a window that cannot load
    work yet, and the collapsed sidebar needs a form under that gate. Each state is an approved template with only the
    blocks it changes replaced, by exact swap, so a changed base throws instead of silently drawing another screen:
@@ -16,7 +16,7 @@
   var docs = (H.componentDocs = H.componentDocs || {});
   H.settingsOverGateStates = H.settingsOverGateStates || [];
 
-  var NOTE = 'Provisional · not approved';
+  var APPROVAL = { by: 'the owner', date: '2026-12-13', decision: 'Settings over a runtime gate' };
   var RECORD = '<a href="docs/decisions/settings-over-runtime-gate.md">Decision record</a>';
   var SETUP_LINE = 'Runtime setup required before creating or loading work.';
   var BACK = 'Back to runtime setup';
@@ -148,7 +148,7 @@
       title: 'Runtime · Installation required · Sidebar collapsed',
       description: 'The install-required window with the sidebar collapsed: the rail keeps its expand button and its footer, and one static alert item stands for the setup line.',
       build: railGate,
-      guide: 'The gate of <a href="#harness-runtime/install-required">Runtime · Installation required</a> with the collapsed sidebar. The rail is the markup of the string template <code>new-task/sidebar-collapsed</code>, which the approved <a href="#sidebar/centered-collapsed">collapsed sidebar</a> renders from: the expand button (the brand mark) and the footer items (appearance cycle, Settings) are kept, and the navigation items are removed, as the expanded gate sidebar removes its navigation. The setup line is drawn as a static alert item (an image with the line as its label), not a link. The approved interactive gates collapse to a populated rail today; this drawing proposes replacing that, and the approved behaviour stays authoritative until the owner decides.'
+      guide: 'The gate of <a href="#harness-runtime/install-required">Runtime · Installation required</a> with the collapsed sidebar. The rail is the markup of the string template <code>new-task/sidebar-collapsed</code>, which the approved <a href="#sidebar/centered-collapsed">collapsed sidebar</a> renders from: the expand button (the brand mark) and the footer items (appearance cycle, Settings) are kept, and the navigation items are removed, as the expanded gate sidebar removes its navigation. The setup line is drawn as a static alert item (an image with the line as its label), not a link. On the Web, this rail replaces the populated rail of the interactive gated states.'
     },
     {
       family: 'settings', id: 'over-runtime-gate-rail', group: 'Harflow runtime',
@@ -164,9 +164,9 @@
   DEFS.forEach(function (d) {
     var route = d.family + '/' + d.id;
     lazy(route, d.build);
-    docs[route] = '<p><strong>Provisional, not approved.</strong> ' + d.guide + ' ' + RECORD + '.</p>';
+    docs[route] = '<p><strong>Approved by the owner · 2026-12-13.</strong> ' + d.guide + ' The drawing is pinned at HarflowDesign <code>1b40c25</code>. ' + RECORD + '.</p>';
     H.settingsOverGateStates.push(route);
-    var state = { id: d.id, title: d.title, description: d.description, status: 'provisional', approvalNote: NOTE };
+    var state = { id: d.id, title: d.title, description: d.description, status: 'approved', approval: { by: APPROVAL.by, date: APPROVAL.date, decision: APPROVAL.decision } };
     if (d.group) state.group = d.group;
     H.registerState(d.family, state);
   });

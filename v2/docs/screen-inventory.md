@@ -239,3 +239,7 @@ interaction semantics and verification limits.
 ## Orchestrator attention cue
 
 Approved by the owner on 2026-12-08. `workflow-run/orchestrator-attention` and `workflow-run/orchestrator-attention-minimum` show a run-level cue for a worker approval. `workflow-run/orchestrator-attention-waiting` shows the orchestrator awaiting the caller. [Decision record](decisions/README.md#orchestrator-attention-cue)
+
+## Settings over a runtime gate
+
+Approved by the owner on 2026-12-13. On the Web, Settings is a screen of the main window, so it can open beside the gated sidebar. `settings/over-runtime-gate` and `settings/harnesses-over-runtime-gate` show Settings and Harnesses beside the install-required gate sidebar, with "Back to runtime setup" above the setup line. `harness-runtime/install-required-rail` shows the gate with the collapsed rail and a static alert item. `settings/over-runtime-gate-rail` shows Settings over that rail, where the alert item becomes the back link. [Decision record](decisions/settings-over-runtime-gate.md)

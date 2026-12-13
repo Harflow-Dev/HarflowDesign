@@ -34,24 +34,26 @@ const card = s => JSON.stringify([s.id, s.title, s.description, s.group, s.statu
 const own = ({ family, ...rest }) => rest;
 const main = html => html.slice(html.indexOf('<main class="hd-main">'), html.indexOf('</main>') + 7);
 
-test('the four states are registered as provisional, with status wording only in the approval note, and keep a separate list', () => {
+test('the four states are registered as approved by the owner on 2026-12-13, with status wording only in the guide, and keep a separate list', () => {
   assert.deepEqual([...HFV2.settingsOverGateStates], ROUTES);
   assert.equal(HFV2.engineRuntimeStates.length, 26, 'the engine and runtime list is unchanged');
   for (const route of ROUTES) assert.ok(!HFV2.engineRuntimeStates.includes(route), route);
   for (const route of ROUTES) {
     const state = stateOf(route);
     assert.ok(state, `${route} is registered`);
-    assert.equal(state.status, 'provisional', route);
-    assert.equal(state.approval, undefined, `${route} carries no approval`);
-    assert.equal(state.approvalNote, 'Provisional · not approved', route);
-    assert.equal(HFV2.describe(route).approval, 'Provisional · not approved');
+    assert.equal(state.status, 'approved', route);
+    assert.deepEqual({ ...state.approval }, { by: 'the owner', date: '2026-12-13', decision: 'Settings over a runtime gate' }, route);
+    assert.equal(state.approvalNote, undefined, `${route} carries no provisional note`);
+    assert.ok(HFV2.describe(route).approval.includes('2026-12-13'), route);
     for (const text of [route, state.id, state.title, state.description, state.group || '']) {
       assert.ok(!NAMING_RULE.test(text), `${route}: ${text}`);
       assert.ok(!STATUS_WORDS.test(text), `${route}: ${text}`);
     }
     assert.equal(typeof HFV2.templates[route], 'string', `${route} has a template`);
     const guide = HFV2.componentDocs[route];
-    assert.ok(guide.startsWith('<p><strong>Provisional, not approved.</strong>'), route);
+    assert.ok(guide.startsWith('<p><strong>Approved by the owner · 2026-12-13.</strong>'), route);
+    assert.ok(guide.includes('<code>1b40c25</code>'), `${route} pins the drawing`);
+    assert.ok(!/provisional|not approved|proposes/i.test(guide), `${route} guide has no provisional wording`);
     assert.ok(guide.includes('docs/decisions/settings-over-runtime-gate.md'), `${route} links its record`);
     assert.ok(!NAMING_RULE.test(guide), `${route} guide`);
   }
@@ -184,7 +186,7 @@ test('every approved route renders byte-identical with and without the new scrip
   assert.ok(keys.length > 300);
   for (const key of keys) assert.equal(HFV2.templates[key], without.templates[key], `${key} template`);
   assert.deepEqual(Object.keys(HFV2.templates).filter(key => !(key in without.templates)).sort(), [...ROUTES].sort(), 'the new script adds exactly its four templates');
-  const approved = HFV2.registry.families.flatMap(f => f.states.filter(s => s.status === 'approved').map(s => `${f.id}/${s.id}`));
+  const approved = HFV2.registry.families.flatMap(f => f.states.filter(s => s.status === 'approved').map(s => `${f.id}/${s.id}`)).filter(route => !ROUTES.includes(route));
   assert.ok(approved.length > 300);
   for (const route of approved) {
     assert.equal(JSON.stringify(own(HFV2.describe(route))), JSON.stringify(own(without.describe(route))), `${route} description`);
@@ -204,9 +206,12 @@ test('the module is loaded after the harness settings, its stylesheet is linked,
   assert.ok(html.includes('<link rel="stylesheet" href="styles/settings-over-gate.css">'));
   const record = read('docs/decisions/settings-over-runtime-gate.md');
   for (const route of ROUTES) assert.ok(record.includes('`' + route + '`'), `${route} is in the record`);
-  for (const letter of ['a', 'b', 'c', 'd', 'e']) assert.ok(record.includes(`- (${letter}) `), `owner question (${letter})`);
-  assert.ok(/Provisional, not approved/.test(record));
+  for (const letter of ['a', 'b', 'c', 'd', 'e']) assert.equal(record.split(`- (${letter}) `).length - 1, 2, `owner question (${letter}) and its answer`);
+  assert.ok(record.includes('Status: **Approved.**') && !/Provisional, not approved/.test(record));
+  assert.ok(record.includes('"Go with your picks"') && record.includes('2026-12-13'));
+  assert.ok(record.includes('stays deferred') && record.includes('stay row-only') && record.includes('No 1000 × 620 Settings drawing'));
   const index = read('docs/decisions/README.md');
   assert.ok(index.includes('[settings-over-runtime-gate.md](settings-over-runtime-gate.md)'));
+  assert.ok(index.includes('| Settings over a runtime gate | Settings and setup | Approved | The owner, 2026-12-13'), 'the index row is approved');
   for (const route of ROUTES) assert.ok(index.includes('`' + route.split('/')[1] + '`') || index.includes('`' + route + '`'), `${route} is in the index row`);
 });
