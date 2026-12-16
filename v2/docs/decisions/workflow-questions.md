@@ -61,3 +61,13 @@ retained outside this repository under workspace
 
 The recording commit is titled “Approve workflow question card designs”. Nothing
 was pushed or published as part of recording this decision.
+
+## Web approval — 2026-12-16
+
+The owner approved these eight cards for HarflowWeb on 2026-12-16 ("Yes", in
+answer to a merge request that stated a yes also approves the cards for web).
+HarflowWeb main `77567efe48bd268ad990d3c5d9043776a11bd89f` carries the mock-only
+port. Its recorded differences from this drawing are in HarflowWeb
+`docs/review-notes.md`, "Needs you workflow questions": Send answer and the
+offered answers stay disabled, the receipt uses the app's approval time format,
+and the waiting count is derived. This record changes no drawing.
