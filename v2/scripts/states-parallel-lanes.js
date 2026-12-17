@@ -238,7 +238,6 @@ H.laneParts = { queue: queue, composer: composer, endRow: endRow };
     ['lane-message-cancelled', 'Lane message cancelled', G_STATE, 'A cancelled message leaves the queue and an outcome line says so; the other stays queued.'],
     ['group-empty', 'Group empty', G_STATE, 'A group that no longer has any task.'],
     ['two-lanes', 'Two lanes', G_STATE, 'A group of two agents: the lanes fill the width.'],
-    ['loading-two', 'Loading · Member count unknown', G_STATE, 'The lane frames while the member count is unknown: two frames, with the real top bar frame and composers.'],
     ['lanes-titled-minimum', 'Lanes · Task titles · 1000 × 620', G_MIN, 'Task titles at the minimum window: 360 point lanes scroll horizontally and the top bar meta becomes a dot.'],
     ['lane-menu-open-minimum', 'Lane actions menu open · 1000 × 620', G_MIN, 'The lane actions menu at the minimum window.'],
     ['prompt-shown-minimum', 'View prompt shown · 1000 × 620', G_MIN, 'The revealed prompts at the minimum window.'],
@@ -253,15 +252,15 @@ H.laneParts = { queue: queue, composer: composer, endRow: endRow };
 
   ROWS.forEach(function (row) {
     var id = row[0], min = /-minimum$/.test(id), key = FAMILY + '/' + id;
-    var spec = id === 'loading-two' ? 'two-lanes' : id.replace(/-minimum$/, '');
-    if (id !== 'loading-two') T[key] = render(spec, min);
+    var spec = id.replace(/-minimum$/, '');
+    T[key] = render(spec, min);
     docs[key] = '<p><strong>Approved by the owner · 2026-11-12.</strong> ' + row[3] + ' Deterministic display-only fixture. See <a href="docs/decisions/parallel-group-proposal.md">the parallel group lane decision record</a> for the source citations, defaults, approval and owner answers. Reopening the route resets it.</p>';
     var state = { id: id, title: row[1], description: row[3], group: row[2], status: 'approved', approval: APPROVAL };
-    if (id === 'loading-two') state.skeleton = { of: FAMILY + '/two-lanes', spec: 'parallel-group-two' };
     H.registerState(FAMILY, state);
   });
 
-  // Two lane frames: the approved parallel-group skeleton with two composers instead of three.
+  // Two lane frames: the approved parallel-group skeleton with two composers instead of three. The state that drew it,
+  // parallel-group/loading-two, was retired on 2026-12-17; its known-title redraw derives from this spec.
   var specs = (H.skeletonSpecs = H.skeletonSpecs || {});
   if (specs['parallel-group']) {
     specs['parallel-group-two'] = Object.assign({}, specs['parallel-group'], {

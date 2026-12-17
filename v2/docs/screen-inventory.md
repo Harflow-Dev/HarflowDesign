@@ -50,14 +50,14 @@ The owner approved these redraws on 2026-11-08, and the starting state on 2026-1
 
 ## Loading states
 
-Each screen with a first load has one Loading state, drawn from the loaded state it mirrors (see [the decisions record](decisions/README.md#loading-states)). Every loading state in this table is approved. The provisional states that show a known title are listed with the other provisional states ([decisions](decisions/README.md#loading-states-with-a-known-title)).
+Each screen with a first load has one Loading state, drawn from the loaded state it mirrors (see [the decisions record](decisions/README.md#loading-states)). Every loading state in this table is approved, including the states that show a known title (owner, 2026-12-17; [decisions](decisions/README.md#loading-states-with-a-known-title)).
 
 | Family | State | Route | Mirrors |
 | --- | --- | --- | --- |
 | New task | Loading | `new-task/loading` | `new-task/centered-empty` |
 | Sidebar | Loading | `sidebar/loading` | `new-task/centered-empty`; sidebar rows only, the main area as that state draws it |
 | Task | Loading, Loading · Right pane open | `task/loading`, `task/loading-pane` | `task/running-stop`, `task/pane-running-open` |
-| Parallel group | Loading | `parallel-group/loading` | `parallel-group/lanes` |
+| Parallel group | Loading · Title known | `parallel-group/loading-known-title` | `parallel-group/lanes` with the group title shown; approved 2026-12-17, it replaces the retired `parallel-group/loading` |
 | Needs you | Loading | `needs-you/loading` | `needs-you/waiting` |
 | Menu bar | Loading | `menu-bar/loading` | `menu-bar/busy-approve-once`; the request cards are placeholders |
 | Workflows | Loading | `workflows/loading` | `workflows/list` |
@@ -82,7 +82,7 @@ Ten approved states draw five loaded screens and five loading states at 1000 × 
 | Workflow editor | Node selected · 1000 × 620 | `workflow-editor/node-selected-minimum` | `workflow-editor/node-selected`; inspector 288, the canvas scrolls, the top bar meta drops first |
 | Workflow editor | Orchestrator · 1000 × 620 | `workflow-editor/orchestrator-minimum` | `workflow-editor/orchestrator`; inspector 288, the canvas scrolls, the top bar meta drops first |
 | Needs you | Loading · 1000 × 620 | `needs-you/loading-minimum` | `needs-you/waiting-minimum` with its loading skeleton |
-| Parallel group | Loading · 1000 × 620 | `parallel-group/loading-minimum` | `parallel-group/lanes-minimum` with its loading skeleton |
+| Parallel group | Loading · Title known · 1000 × 620 | `parallel-group/loading-known-title-minimum` | `parallel-group/lanes-minimum` with its loading skeleton and the group title; approved 2026-12-17, it replaces the retired `parallel-group/loading-minimum` |
 | Workflow run | Loading · 1000 × 620 | `workflow-run/loading-parallel-minimum` | `workflow-run/parallel-minimum` with its loading skeleton |
 | Workflow editor | Loading · 1000 × 620 | `workflow-editor/loading-minimum` | `workflow-editor/node-selected-minimum` with its loading skeleton |
 | Menu bar | Loading · 1000 × 620 | `menu-bar/loading-minimum` | `menu-bar/busy-approve-once` at 1000 × 620 with its loading skeleton |
@@ -94,12 +94,12 @@ Ten approved states draw five loaded screens and five loading states at 1000 × 
 | Menu bar | Approval no longer current, Approval answered elsewhere | `menu-bar/approval-stale`, `menu-bar/answered-elsewhere` | Approved by the owner, 2026-11-15. The Busy popover with its first request replaced |
 | Menu bar | Busy, approve once; Busy, approve once · 1000 × 620 | `menu-bar/busy-approve-once`, `menu-bar/busy-approve-once-minimum` | Approved by the owner, 2026-11-15. The popover with work in progress and the request's button named Approve once. `menu-bar/busy-approve-once` and `menu-bar/busy-approve-once-minimum` replace `menu-bar/busy` and `menu-bar/busy-minimum`, which are retired and open them |
 | Workflow run | Parallel view, message undeliverable; the same · 1000 × 620 | `workflow-run/lane-message-undeliverable`, `workflow-run/lane-message-undeliverable-minimum` | Approved by the owner, 2026-11-15. `workflow-run/parallel` drawn as a cancelled run: one lane holds an undeliverable message and the lane composers are locked |
-| Task | Loading · Title known; Loading · Right pane open · Title known | `task/loading-known-title`, `task/loading-pane-known-title` | Provisional, not approved. `task/loading` and `task/loading-pane` with the known title in the top bar and the loaded sidebar; the approved states stay for a title that is not known yet |
-| Parallel group | Loading · Title known; the same · 1000 × 620; Loading · Member count unknown · Title known | `parallel-group/loading-known-title`, `loading-known-title-minimum`, `loading-two-known-title` | Provisional, not approved. Redraws of `parallel-group/loading`, `loading-minimum` and `loading-two` with the group title shown |
+| Task | Loading · Title known; Loading · Right pane open · Title known | `task/loading-known-title`, `task/loading-pane-known-title` | Approved by the owner, 2026-12-17. `task/loading` and `task/loading-pane` with the known title in the top bar and the loaded sidebar; the approved states stay for a title that is not known yet |
+| Parallel group | Loading · Title known; the same · 1000 × 620; Loading · Member count unknown · Title known | `parallel-group/loading-known-title`, `loading-known-title-minimum`, `loading-two-known-title` | Approved by the owner, 2026-12-17. Redraws of `parallel-group/loading`, `loading-minimum` and `loading-two` with the group title shown; the three earlier routes are retired and open them |
 
-Every loading state of the Loading and Minimum window tables, including those at 1000 × 620, is approved; the provisional states that show a known title are not. The orchestrator has no loading state, so it has none at 1000 × 620.
+Every loading state of the Loading and Minimum window tables, including those at 1000 × 620, is approved, including the states that show a known title. The orchestrator has no loading state, so it has none at 1000 × 620.
 
-On 2026-11-15 the owner approved the drafts above that were provisional, except the known-title loading states. Three routes are retired and open their replacements: `task/approval` (opens `task/approval-exact`), `menu-bar/busy` (opens `menu-bar/busy-approve-once`) and `menu-bar/busy-minimum` (opens `menu-bar/busy-approve-once-minimum`). The decisions record has the basis.
+On 2026-11-15 the owner approved the drafts above that were provisional, except the known-title loading states, which the owner approved on 2026-12-17. Three routes are retired and open their replacements: `task/approval` (opens `task/approval-exact`), `menu-bar/busy` (opens `menu-bar/busy-approve-once`) and `menu-bar/busy-minimum` (opens `menu-bar/busy-approve-once-minimum`). The decisions record has the basis.
 
 ## Decisions recorded from the owner's feedback rounds
 

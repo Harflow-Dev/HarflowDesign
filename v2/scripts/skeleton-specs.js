@@ -21,19 +21,23 @@
     approvedPrefix: 'Approved',
     approvedOwner: 'Owner 2026-11-08',
     sidebarNote: 'Approved by the owner, 2026-11-08. Loading placeholder drawn from the loaded screen: the work rows are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.',
-    note: 'Approved by the owner, 2026-11-08. Loading placeholder drawn from the loaded screen: its data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.'
+    note: 'Approved by the owner, 2026-11-08. Loading placeholder drawn from the loaded screen: its data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.',
+    knownTitleDecision: 'Loading states with a known title',
+    knownTitleOwner: 'Owner 2026-12-17',
+    knownTitleNote: 'Approved by the owner, 2026-12-17. Loading placeholder drawn from the loaded screen: the title already known is shown, with the loaded sidebar for a task, the other data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.'
   };
-  // A provisional loading state has no decision yet; its strip says so.
+  // A provisional loading state has no decision yet; its strip says so. No loading state is provisional since the
+  // known-title states were approved on 2026-12-17; the strip stays for a future draft.
   H.catalogStrips.loadingProvisional = {
     heading: 'Provisional · not approved',
     note: 'Provisional. Loading placeholder drawn from the loaded screen: the title already known and the loaded sidebar are shown, the other data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.'
   };
   H.loadingStrip = function (decision) {
     if (!decision) return Object.assign({}, H.catalogStrips.loadingProvisional);
-    var strips = H.catalogStrips.loading;
+    var strips = H.catalogStrips.loading, known = decision === strips.knownTitleDecision;
     return {
-      heading: strips.approvedPrefix + ' · ' + decision + ' · ' + strips.approvedOwner,
-      note: decision === 'Sidebar' ? strips.sidebarNote : strips.note
+      heading: strips.approvedPrefix + ' · ' + decision + ' · ' + (known ? strips.knownTitleOwner : strips.approvedOwner),
+      note: known ? strips.knownTitleNote : decision === 'Sidebar' ? strips.sidebarNote : strips.note
     };
   };
 

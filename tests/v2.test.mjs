@@ -524,7 +524,7 @@ test('resolveRoute canonicalises old routes and keeps the appearance suffix', ()
 
 test('redirects send retired routes to live states and obey their invariants', () => {
   const entries = Object.entries(redirects);
-  assert.equal(entries.length, 47);
+  assert.equal(entries.length, 50);
   assert.deepEqual(Array.from(retired, e => e.route).sort(), entries.map(([from]) => from).sort(), 'every redirect is a recorded retirement');
   for (const [from, to] of entries) {
     assert.match(from, /^[a-z0-9-]+\/[a-z0-9-]+$/);
@@ -547,8 +547,12 @@ test('redirects send retired routes to live states and obey their invariants', (
     }
     const cloned = rendererReads().has(entry.template);
     const attentionBase = ['workflow-run/topbar-no-more', 'workflow-run/topbar-no-more-minimum', 'workflow-run/orchestrator-steering-waiting'].includes(entry.template);
-    assert.equal(typeof HFV2.templates[entry.template] === 'string', cloned || attentionBase, `${entry.template} stays only when a renderer clones it`);
-    assert.ok(!(entry.template in HFV2.componentDocs), `${entry.template} keeps no guide`);
+    // The three parallel group loading states retired on 2026-12-17 had no template of their own: they record the loaded
+    // lanes they skeletonized, which stay live states.
+    const loadedBase = entry.route.startsWith('parallel-group/loading') && routeSet.has(entry.template);
+    assert.equal(typeof HFV2.templates[entry.template] === 'string', cloned || attentionBase || loadedBase, `${entry.template} stays only when a renderer clones it`);
+    if (!loadedBase) assert.ok(!(entry.template in HFV2.componentDocs), `${entry.template} keeps no guide`);
+    else assert.ok(!(entry.route in HFV2.componentDocs), `${entry.route} keeps no guide`);
     if (entry.renderer) assert.equal(HFV2.routeFor(entry.renderer, entry.mount), entry.route, 'generated links still produce the retired route');
   }
   for (const suffix of SUFFIXES) for (const [from, to] of entries) assert.equal(HFV2.resolveRoute(`#${from}${suffix}`), `#${to}${suffix}`);
@@ -603,6 +607,7 @@ test('retired states are gone from the registry; superseded-state handling no lo
     'new-task/composer-unknown', 'new-task/composer-unqualified', 'new-task/default', 'new-task/harness-menu', 'new-task/options-closed', 'new-task/options-open',
     'new-task/sidebar-collapsed', 'sidebar/centered-expanded', 'sidebar/collapsed', 'sidebar/expanded', 'sidebar/history-loading', 'sidebar/minimum',
     'statistics/all-time',
+    'parallel-group/loading', 'parallel-group/loading-minimum', 'parallel-group/loading-two',
     'task/activity-capacity', 'task/activity-integrity-failed', 'task/activity-loading', 'task/activity-observed', 'task/activity-partial', 'task/activity-reconnecting',
     'task/activity-sources', 'task/activity-unavailable', 'task/approval', 'task/done', 'task/failed', 'task/running',
     'workflow-run/orchestrator-steering-waiting', 'workflow-run/topbar-no-more', 'workflow-run/topbar-no-more-minimum',
@@ -674,7 +679,7 @@ test('status and approval are per state and never borrowed from a sibling', () =
   assert.equal(line('new-task/centered-model-default'), 'Approved by the owner on 2026-11-15 · Model picker');
   assert.equal(line('harness-runtime/updating'), 'Approved by the owner on 2026-11-15 · Runtime update');
   assert.equal(line('task/approval-exact'), 'Approved by the owner on 2026-11-15 · Queued messages and approval states');
-  assert.equal(line('task/loading-known-title'), 'Provisional · not approved');
+  assert.equal(line('task/loading-known-title'), 'Approved by the owner on 2026-12-17 · Loading states with a known title');
   assert.match(line('sidebar/history-empty'), /^Approved by the owner on 2026-11-05 · /);
   assert.match(line('new-task/centered-ready'), /^Approved by the owner on 2026-11-06 · /);
   assert.match(line('task/running-stop'), /^Approved by the owner on 2026-11-07 · /);
@@ -707,7 +712,7 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
   // Exactly these fifteen states carry the 2026-11-29 approval; no other state does.
   assert.deepEqual(Array.from(descriptors.filter(d => d.state.approval && d.state.approval.date === '2026-11-29').map(d => d.route)).sort(), Array.from(routes).map(id => 'task/' + id).sort());
   // The provisional set is the set before this approval minus these fifteen: the M05 redraw mounts and their
-  // minimum twins, the known-title loading states, the composer-edge companions, and the selected-inspector
+  // minimum twins, the composer-edge companions (the known-title loading states were approved on 2026-12-17), and the selected-inspector
   // root-pane approval companions, and three run attention companions.
   const provisional = [
     'task/changes-inline', 'task/changes-inline-minimum',
@@ -715,9 +720,7 @@ test('the 2026-11-29 owner approval pins the fifteen contract-closure routes wit
     'task/events-usage', 'task/events-usage-minimum',
     'task/running-composer-empty', 'task/running-composer-empty-minimum',
     'task/running-composer-draft', 'task/running-composer-draft-minimum',
-    'task/loading-known-title', 'task/loading-pane-known-title',
     'task/composer-edge', 'task/composer-edge-end', 'task/composer-edge-short', 'task/composer-edge-minimum', 'task/composer-edge-embedded',
-    'parallel-group/loading-known-title', 'parallel-group/loading-known-title-minimum', 'parallel-group/loading-two-known-title',
     'parallel-group/composer-edge', 'parallel-group/composer-edge-minimum',
     'workflow-run/composer-edge-parallel', 'workflow-run/composer-edge-parallel-minimum',
     'workflow-run/composer-edge-graph', 'workflow-run/composer-edge-graph-minimum',
@@ -1034,7 +1037,8 @@ const overviewHas = pair => { const o = HFV2.templates['overview/areas']; return
 const stateOfRoute = route => { const [f, s] = route.split('/'); return [HFV2.findFamily(f), HFV2.findState(HFV2.findFamily(f), s)]; };
 const DECISION = { 'new-task': 'Centered composer', sidebar: 'Sidebar', task: 'Task transcript' };
 
-const PENDING_PAIRS = [
+// The three parallel group loading pairs that were pending until the owner approved their redraws on 2026-12-17.
+const KNOWN_TITLE_PAIRS = [
   { older: 'parallel-group/loading', newer: 'parallel-group/loading-known-title' },
   { older: 'parallel-group/loading-minimum', newer: 'parallel-group/loading-known-title-minimum' },
   { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' }
@@ -1050,9 +1054,9 @@ const APPROVED_1115 = [
   ['harness-runtime/updating', 'Runtime update'],
   ['new-task/centered-model-default', 'Model picker']
 ];
-const STILL_PROVISIONAL = ['task/loading-known-title', 'task/loading-pane-known-title', ...PENDING_PAIRS.map(pair => pair.newer)];
-test('three loading redraws are pending, and the drafts approved on 2026-11-15 are approved with their own approval', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(pending)), PENDING_PAIRS);
+const KNOWN_TITLE_ROUTES = ['task/loading-known-title', 'task/loading-pane-known-title', ...KNOWN_TITLE_PAIRS.map(pair => pair.newer)];
+test('no redraw is pending, and the drafts approved on 2026-11-15 are approved with their own approval', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(pending)), []);
   assert.ok(!routeSet.has('new-task/centered-starting'), 'the earlier starting state is retired');
   assert.equal(stateOfRoute('new-task/centered-starting-plain')[1].status, 'approved');
   assert.equal(HFV2.describe('new-task/centered-starting-plain').approval, 'Approved by the owner on 2026-11-09 · Starting row');
@@ -1069,11 +1073,11 @@ test('three loading redraws are pending, and the drafts approved on 2026-11-15 a
     const guide = HFV2.componentDocs[HFV2.describe(route).guideKey];
     if (guide) assert.ok(!/Provisional|not approved/.test(guide), `${route} guide is no longer provisional`);
   }
-  // The states that stay provisional: the known-title loading states and their three pending pairs.
-  for (const route of STILL_PROVISIONAL) {
-    assert.equal(stateOfRoute(route)[1].status, 'provisional', `${route} stays provisional`);
-    assert.equal(stateOfRoute(route)[1].approval, undefined, `${route} carries no approval object`);
-    assert.equal(HFV2.describe(route).approval, 'Provisional · not approved');
+  // The known-title loading states were approved on 2026-12-17 with their own decision.
+  for (const route of KNOWN_TITLE_ROUTES) {
+    assert.equal(stateOfRoute(route)[1].status, 'approved', `${route} is approved`);
+    assert.deepEqual({ ...stateOfRoute(route)[1].approval }, { by: 'the owner', date: '2026-12-17', decision: 'Loading states with a known title' }, `${route} approval`);
+    assert.equal(HFV2.describe(route).approval, 'Approved by the owner on 2026-12-17 · Loading states with a known title');
   }
   assert.ok(!routeSet.has('harness-runtime/installing-sidebar'), 'the sidebar card draft is retired');
   assert.equal(stateOfRoute('harness-runtime/installing')[1].status, 'approved');
@@ -1102,10 +1106,11 @@ test('three loading redraws are pending, and the drafts approved on 2026-11-15 a
     for (const suffix of ['', '/light', '/dark']) assert.equal(HFV2.resolveRoute(`#${source}${suffix}`), `#${target}${suffix}`);
   }
   assert.equal(HFV2.routeFor('runQuestions', 'topbar-no-more-minimum'), 'workflow-run/topbar-no-more-minimum');
-  for (const pair of PENDING_PAIRS) {
-    for (const route of [pair.older, pair.newer]) assert.ok(routeSet.has(route), `${route} stays listed`);
-    assert.equal(stateOfRoute(pair.older)[1].status, 'approved', `${pair.older} keeps its approval`);
-    assert.ok(overviewHas(pair), `the overview lists ${pair.newer}`);
+  for (const pair of KNOWN_TITLE_PAIRS) {
+    assert.ok(!routeSet.has(pair.older), `${pair.older} is retired`);
+    assert.ok(routeSet.has(pair.newer), `${pair.newer} is listed`);
+    assert.equal(HFV2.routeRedirects[pair.older], pair.newer, `${pair.older} opens ${pair.newer}`);
+    assert.ok(!overviewHas(pair), `the overview no longer lists ${pair.older} as awaiting approval`);
   }
   // The minimum state of the menu bar derives from the full one, and the loading states mirror it.
   assert.deepEqual(JSON.parse(JSON.stringify(stateOfRoute('menu-bar/busy-approve-once-minimum')[1].minimum)), { of: 'menu-bar/busy-approve-once', fixes: ['popover'] });
@@ -1118,8 +1123,8 @@ test('three loading redraws are pending, and the drafts approved on 2026-11-15 a
   assert.ok(page.indexOf('id="hdc-note"') > page.indexOf('id="hdc-approval"') && page.indexOf('id="hdc-note"') < page.indexOf('id="hdc-specimen"'), 'the note sits beside the approval line, outside the specimen');
   assert.match(read_('screens-overview.js'), /Redraws awaiting approval/);
   const overview = HFV2.templates['overview/areas'];
-  assert.ok(overview.includes('Redraws awaiting approval') && !overview.includes('<a href="#task/approval">') && !overview.includes('<a href="#menu-bar/busy">'), 'the overview lists only the pending redraws');
-  assert.equal((overview.match(/Redraws awaiting approval/g) || []).length, 1);
+  assert.ok(!overview.includes('Redraws awaiting approval') && !overview.includes('<a href="#task/approval">') && !overview.includes('<a href="#menu-bar/busy">'), 'with nothing pending the overview lists no redraws awaiting approval');
+  assert.equal((overview.match(/Redraws awaiting approval/g) || []).length, 0);
   // Nothing else is waiting: the approved redraws are retired pairs, not pending ones.
   for (const pair of pending) assert.ok(!(pair.older in HFV2.routeRedirects) && !(pair.newer in HFV2.routeRedirects));
   // The base templates of the three retired routes stay: the approval states are derived from them.
@@ -1255,7 +1260,26 @@ test('21 states are retired by the redraws and 23 redirects point at the redraws
   assert.equal(stateOfRoute('harness-runtime/updating')[1].status, 'approved', 'the redirect target is approved');
   assert.ok(!('m04-proposal/runtime-installing-sidebar' in HFV2.templates), 'the retired draft keeps no template');
   for (const suffix of SUFFIXES) assert.equal(HFV2.resolveRoute(`#harness-runtime/installing-sidebar${suffix}`), `#harness-runtime/updating${suffix}`);
-  for (const entry of retired.filter(e => !(e.pins || '').includes('3f12d29') && !(e.pins || '').includes('854caae') && !(e.pins || '').includes('d82b59f') && !(e.pins || '').includes('4ff7d83') && !(e.pins || '').includes('9709483') && !(e.pins || '').includes('eadd22d') && !(e.pins || '').includes('dbb933a') && !(e.pins || '').includes('3101abe') && !(e.pins || '').includes('be78fa4') && !(e.pins || '').includes('344d56f'))) assert.ok(/at 17739e4/.test(entry.pins), `${entry.route} keeps its generated pins`);
+  for (const entry of retired.filter(e => !(e.pins || '').includes('3f12d29') && !(e.pins || '').includes('854caae') && !(e.pins || '').includes('d82b59f') && !(e.pins || '').includes('4ff7d83') && !(e.pins || '').includes('9709483') && !(e.pins || '').includes('eadd22d') && !(e.pins || '').includes('dbb933a') && !(e.pins || '').includes('3101abe') && !(e.pins || '').includes('be78fa4') && !(e.pins || '').includes('344d56f') && !(e.pins || '').includes('e2bfeba'))) assert.ok(/at 17739e4/.test(entry.pins), `${entry.route} keeps its generated pins`);
+  // The three parallel group loading states were retired on 2026-12-17 for their known-title redraws; the old designs are
+  // visible at e2bfeba. They had no template of their own and record the loaded lanes they skeletonized.
+  const knownTitleRetired = [
+    ['parallel-group/loading', 'parallel-group/loading-known-title', 'parallel-group/lanes'],
+    ['parallel-group/loading-minimum', 'parallel-group/loading-known-title-minimum', 'parallel-group/lanes'],
+    ['parallel-group/loading-two', 'parallel-group/loading-two-known-title', 'parallel-group/two-lanes']
+  ];
+  assert.deepEqual(Array.from(retired.filter(e => (e.pins || '').includes('e2bfeba')), e => e.route), knownTitleRetired.map(r => r[0]));
+  for (const [route, target, template] of knownTitleRetired) {
+    const entry = retired.find(e => e.route === route);
+    assert.equal(entry.redirect, target);
+    assert.equal(entry.template, template);
+    assert.equal(entry.pins, `${route} at e2bfeba`);
+    assert.match(entry.basis, /^Owner decision 2026-12-17: /);
+    assert.equal(entry.renderer, null);
+    assert.equal(stateOfRoute(route)[1], null, `${route} is not registered`);
+    assert.equal(stateOfRoute(target)[1].status, 'approved', `${target} is approved`);
+    for (const suffix of SUFFIXES) assert.equal(HFV2.resolveRoute(`#${route}${suffix}`), `#${target}${suffix}`);
+  }
   const statisticsPeriodRetired = retired.find(e => e.route === 'statistics/all-time');
   assert.equal(statisticsPeriodRetired.redirect, 'statistics/overview');
   assert.equal(statisticsPeriodRetired.basis, 'Owner decision 2026-11-21: Statistics offers only 7 days and 30 days, with 30 days selected by default');
@@ -1670,15 +1694,17 @@ test('pending discovery approval is pinned and does not broaden unrelated provis
   assert.match(record, /83d820f57e6ec2d82cccd3a1e335128332fdb672/);
   assert.match(record, /Yes, approve this design/);
   assert.match(record, /does not authorize truncating production history or disabling actual overflow/);
-  for (const route of ['task/changes-inline', 'task/events-usage', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
+  for (const route of ['task/changes-inline', 'task/events-usage']) assert.equal(HFV2.describe(route).status, 'provisional', route);
 });
 
 
 test('owner-approved parallel-group lane states register, stay display-only and link only to registered routes', () => {
   const states = HFV2.parallelLaneStates;
-  assert.equal(states.length, 25);
+  // 24 since loading-two was retired on 2026-12-17 for its known-title redraw.
+  assert.equal(states.length, 24);
+  assert.ok(!states.includes('loading-two'), 'loading-two is retired');
   const html = id => HFV2.templates['parallel-group/' + id];
-  const withTemplate = states.filter(id => id !== 'loading-two');
+  const withTemplate = states;
   for (const id of states) {
     assert.ok(routeSet.has('parallel-group/' + id), `${id} is registered`);
     const d = HFV2.describe('parallel-group/' + id);
@@ -1688,7 +1714,7 @@ test('owner-approved parallel-group lane states register, stay display-only and 
     assert.match(d.approval, /Approved by the owner on 2026-11-12/, id);
     assert.doesNotMatch(HFV2.componentDocs['parallel-group/' + id], /Not approved|draft for owner review/, id);
   }
-  for (const id of ['lanes', 'loading', 'lanes-minimum', 'loading-minimum']) assert.equal(HFV2.describe('parallel-group/' + id).status, 'approved', `${id} stays approved`);
+  for (const id of ['lanes', 'lanes-minimum']) assert.equal(HFV2.describe('parallel-group/' + id).status, 'approved', `${id} stays approved`);
 
   // Copy and styling rules shared by every lane template.
   for (const id of withTemplate) {
@@ -1753,10 +1779,11 @@ test('owner-approved parallel-group lane states register, stay display-only and 
     for (const [, href] of html(id).matchAll(/href="(#[^"]+)"/g)) checkHash(href, id);
   }
 
-  // Loading derives from the two-lane base.
-  const loading = HFV2.describe('parallel-group/loading-two');
+  // The two-lane loading state (retired 2026-12-17 for its known-title redraw) opens the redraw, and the redraw still
+  // derives from the two-lane base.
+  assert.equal(HFV2.routeRedirects['parallel-group/loading-two'], 'parallel-group/loading-two-known-title');
+  const loading = HFV2.describe('parallel-group/loading-two-known-title');
   assert.equal(loading.skeleton.of, 'parallel-group/two-lanes');
-  assert.equal(loading.templateKey, 'parallel-group/two-lanes');
   const spec = HFV2.skeletonSpecs['parallel-group-two'];
   assert.ok(spec);
   assert.equal(spec.chrome.Message, 4);
@@ -1771,7 +1798,7 @@ test('parallel group lane approval is pinned, quotes the question and answer, an
   assert.match(record, /Do you approve the drawn parallel group states in HarflowDesign at commit 2153ab1/);
   assert.match(record, /"Approve all \(Recommended\)"/);
   assert.doesNotMatch(record, /Provisional \/ Draft/);
-  for (const route of ['task/changes-inline', 'task/events-usage', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
+  for (const route of ['task/changes-inline', 'task/events-usage']) assert.equal(HFV2.describe(route).status, 'provisional', route);
 });
 
 test('workflow question approval is pinned to the eight cards and does not broaden other provisional states', () => {
@@ -1805,7 +1832,7 @@ test('workflow question approval is pinned to the eight cards and does not broad
       assert.ok(html.includes(suffix ? 'width: 1000px; height: 620px;' : 'width: 1280px; height: 800px;'));
     }
   }
-  for (const route of ['task/changes-inline', 'task/events-usage', 'task/loading-known-title']) assert.equal(HFV2.describe(route).status, 'provisional', route);
+  for (const route of ['task/changes-inline', 'task/events-usage']) assert.equal(HFV2.describe(route).status, 'provisional', route);
 });
 
 

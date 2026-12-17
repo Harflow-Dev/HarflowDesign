@@ -45,12 +45,16 @@ const STATES = {
 // derives from (one hop), `base` the minimum draft it is compared with in the browser checks.
 const LOADING = {
   'needs-you/loading-minimum': { of: 'needs-you/waiting', base: 'needs-you/waiting-minimum', fixes: ['sidebar'], spec: 'needs-you' },
-  'parallel-group/loading-minimum': { of: 'parallel-group/lanes', base: 'parallel-group/lanes-minimum', fixes: ['sidebar', 'lanes', 'topbar-meta'], spec: 'parallel-group-minimum' },
   'workflow-run/loading-parallel-minimum': { of: 'workflow-run/parallel', base: 'workflow-run/parallel-minimum', fixes: ['sidebar', 'lanes', 'topbar-meta'], spec: 'workflow-run-parallel-minimum' },
   'workflow-editor/loading-minimum': { of: 'workflow-editor/node-selected', base: 'workflow-editor/node-selected-minimum', fixes: ['sidebar', 'inspector', 'canvas', 'topbar-meta'], spec: 'workflow-editor-minimum' },
   // menu-bar/busy and menu-bar/busy-minimum were retired on 2026-11-15; the loading draft mirrors their replacements. The request cards
   // are placeholders, so the label of the button (Approve or Approve once) is not drawn.
   'menu-bar/loading-minimum': { of: 'menu-bar/busy-approve-once', base: 'menu-bar/busy-approve-once-minimum', fixes: ['popover'], spec: 'menu-bar' }
+};
+// parallel-group/loading-minimum was retired on 2026-12-17: its known-title redraw replaced it. The redraw is approved with the
+// known-title decision, keeps the minimum fixes and the spec of the retired state minus the title op (states-titled-loading.js).
+const KNOWN_TITLE_MINIMUM = {
+  'parallel-group/loading-known-title-minimum': { of: 'parallel-group/lanes', base: 'parallel-group/lanes-minimum', fixes: ['sidebar', 'lanes', 'topbar-meta'], spec: 'parallel-group-minimum-known-title' }
 };
 
 test('the five minimum window states of the loaded screens are registered, approved and derived from their loaded state', () => {
@@ -81,9 +85,10 @@ test('the five minimum window states of the loaded screens are registered, appro
   }
 });
 
-test('the ten minimum window states of the minimum window decision are approved, each with its own approval, no approval note and no provisional strip', () => {
+test('the nine minimum window states of the minimum window decision are approved, each with its own approval, no approval note and no provisional strip', () => {
   const minimumStates = HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum && s.status === 'approved' && s.approval.decision === 'Minimum window').map(s => ({ family: f, state: s, route: `${f.id}/${s.id}` })));
-  assert.equal(minimumStates.length, 10);
+  // Ten were approved on 2026-11-08; parallel-group/loading-minimum was retired on 2026-12-17 for its known-title redraw.
+  assert.equal(minimumStates.length, 9);
   assert.ok(minimumStates.every(({ route }) => route.endsWith('-minimum')), 'every minimum state has a -minimum id');
   const approvals = new Set();
   for (const { family, state, route } of minimumStates) {
@@ -96,7 +101,7 @@ test('the ten minimum window states of the minimum window decision are approved,
     assert.ok(!/Provisional|needs owner approval|not approved/i.test(d.approval + state.title + state.description), `${route} says nothing provisional`);
     assert.equal(HFV2.approvalLine(family, state), APPROVED_LINE);
   }
-  assert.equal(approvals.size, 10, 'each registration has its own approval object');
+  assert.equal(approvals.size, 9, 'each registration has its own approval object');
   // Other states whose id ends in -minimum (task/topbar-minimum) are not derived states and keep their own records.
   assert.deepEqual(json(HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum && s.status === 'approved' && 'approvalNote' in s).map(s => `${f.id}/${s.id}`))), []);
 });
@@ -111,7 +116,7 @@ const QUEUED_APPROVAL = { by: 'the owner', date: '2026-11-15', decision: 'Queued
 test('the approved minimum window states of the queued message and approval states derive from an approved state and carry their own approval', () => {
   const all = HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum && !s.skeleton && s.status === 'approved' && s.approval.decision !== 'Minimum window').map(s => `${f.id}/${s.id}`));
   assert.deepEqual([...all].sort(), Object.keys(QUEUED_MINIMUM).sort());
-  assert.deepEqual(json(HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum && s.status === 'provisional').map(s => `${f.id}/${s.id}`))), ['parallel-group/loading-known-title-minimum'], 'only the known-title loading draft stays provisional');
+  assert.deepEqual(json(HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum && s.status === 'provisional').map(s => `${f.id}/${s.id}`))), [], 'no minimum draft stays provisional: the known-title loading draft was approved on 2026-12-17');
   for (const [route, want] of Object.entries(QUEUED_MINIMUM)) {
     const [familyId, stateId] = route.split('/');
     const family = HFV2.findFamily(familyId), state = HFV2.findState(family, stateId);
@@ -274,11 +279,11 @@ test('the approved popover templates draw the elapsed time on the workflow row, 
   assert.ok(HFV2.skeletonSpecs['menu-bar'].ops.some(op => op.sel.endsWith('[aria-label="Running"] .hd-section__list') && op.kind === 'rows'), 'the loading popover replaces the Running rows, so the meta is never drawn');
 });
 
-test('the five loading states are registered with the minimum() helper, approved, in the Minimum window group', () => {
+test('the four loading states are registered with the minimum() helper, approved, in the Minimum window group', () => {
   const all = HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum && s.skeleton && s.status === 'approved').map(s => `${f.id}/${s.id}`));
-  assert.deepEqual([...all].sort(), Object.keys(LOADING).sort());
+  assert.deepEqual([...all].sort(), [...Object.keys(LOADING), ...Object.keys(KNOWN_TITLE_MINIMUM)].sort());
   const source = read('scripts/screens-minimum.js');
-  assert.equal((source.match(/^  minimum\('/gm) || []).length, 10, 'all ten states go through minimum()');
+  assert.equal((source.match(/^  minimum\('/gm) || []).length, 9, 'all nine states go through minimum()');
   for (const [route, want] of Object.entries(LOADING)) {
     const [familyId, stateId] = route.split('/');
     const family = HFV2.findFamily(familyId), state = HFV2.findState(family, stateId);
@@ -331,8 +336,10 @@ test('the loading drafts keep the approved specs; the variants drop the top bar 
   assert.ok(!ops('workflow-editor').some(op => op.sel === viewportLayer));
   assert.ok(ops('workflow-editor-minimum').some(op => op.kind === 'custom' && op.sel === viewportLayer && op.pin === 'fixed'));
   assert.ok(!ops('workflow-editor-minimum').some(op => op.sel === graphLayer));
-  // The approved loading states still name the approved specs.
-  for (const [route, spec] of [['parallel-group/loading', 'parallel-group'], ['workflow-run/loading-parallel', 'workflow-run-parallel'], ['workflow-editor/loading', 'workflow-editor']]) assert.equal(HFV2.findState(HFV2.findFamily(route.split('/')[0]), route.split('/')[1]).skeleton.spec, spec);
+  // The approved loading states still name the approved specs. parallel-group/loading was retired on 2026-12-17; its spec
+  // stays because the known-title redraw derives from it.
+  assert.ok(HFV2.skeletonSpecs['parallel-group'] && HFV2.skeletonSpecs['parallel-group-minimum'], 'the parallel group specs stay');
+  for (const [route, spec] of [['workflow-run/loading-parallel', 'workflow-run-parallel'], ['workflow-editor/loading', 'workflow-editor']]) assert.equal(HFV2.findState(HFV2.findFamily(route.split('/')[0]), route.split('/')[1]).skeleton.spec, spec);
   // needs-you and menu-bar need no variant: nothing in their specs touches a minimum fix.
   assert.equal(LOADING['needs-you/loading-minimum'].spec, 'needs-you');
   assert.equal(LOADING['menu-bar/loading-minimum'].spec, 'menu-bar');
@@ -373,7 +380,7 @@ function runCatalog(route) {
 }
 
 test('the catalog applies the template, then the minimum fixes, then the skeleton, on the first render and on a second render', () => {
-  for (const [route, want] of Object.entries(LOADING)) {
+  for (const [route, want] of Object.entries({ ...LOADING, ...KNOWN_TITLE_MINIMUM })) {
     const run = runCatalog(route);
     run.rerender(`#${route}/dark`);
     const spec = run.H.skeletonSpecs[want.spec];
@@ -394,7 +401,7 @@ test('the catalog applies the template, then the minimum fixes, then the skeleto
 
 test('every minimum draft derives from a static screen: applyMinimum runs only on the static path', () => {
   const drafts = HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum).map(s => `${f.id}/${s.id}`));
-  assert.equal(drafts.length, 13, 'ten approved drafts of the minimum window decision, two approved with the queued message states and one provisional known-title draft');
+  assert.equal(drafts.length, 12, 'nine approved drafts of the minimum window decision, two approved with the queued message states and the known-title draft approved on 2026-12-17');
   for (const route of drafts) {
     const state = HFV2.findState(HFV2.findFamily(route.split('/')[0]), route.split('/')[1]);
     assert.equal(HFV2.describe(state.minimum.of).renderer, null, `${route} derives from ${state.minimum.of}, which has no renderer`);
@@ -403,7 +410,7 @@ test('every minimum draft derives from a static screen: applyMinimum runs only o
 });
 
 test('the loaded states the drafts derive from are untouched', () => {
-  for (const want of [...Object.values(STATES), ...Object.values(LOADING)]) {
+  for (const want of [...Object.values(STATES), ...Object.values(LOADING), ...Object.values(KNOWN_TITLE_MINIMUM)]) {
     const state = HFV2.findState(HFV2.findFamily(want.of.split('/')[0]), want.of.split('/')[1]);
     assert.equal(state.status, 'approved');
     assert.ok(!state.minimum);

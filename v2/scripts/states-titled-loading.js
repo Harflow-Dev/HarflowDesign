@@ -1,4 +1,4 @@
-/* Loading states with a known title. Provisional, not approved.
+/* Loading states with a known title. Approved by the owner on 2026-12-17.
    When the title of a task or a parallel group is already known, the loading screen shows it in the top bar instead of
    a shimmering block. Each state is the approved loading state it redraws with that one block changed: the same loaded
    template, the same skeleton spec, minus the title op.
@@ -6,7 +6,9 @@
      selected; everything else is the loading placeholder of task/loading. task/loading stays for a task whose title is
      not known yet (opened before the listing is read, for example from a link on a cold start).
    - Parallel group: the group is opened by its name, so the title is always known; the redraws keep the cold-start
-     sidebar of the approved states and only stop shimmering the title. Their pairs are in HFV2.pendingRedraw.
+     sidebar of the approved states and only stop shimmering the title. They replaced parallel-group/loading,
+     loading-minimum and loading-two, which are retired and redirect here (supersessions.js); the skeleton specs of
+     those states stay, because these derive from them.
    Loaded after skeleton-specs.js and states-parallel-lanes.js, whose specs it derives from. */
 (function () {
   'use strict';
@@ -14,7 +16,7 @@
   var S = H.skeletonSpecs;
   if (!S || !S['task'] || !S['task-pane'] || !S['parallel-group'] || !S['parallel-group-minimum'] || !S['parallel-group-two']) return;
   var docs = (H.componentDocs = H.componentDocs || {});
-  var NOTE = 'Provisional · not approved';
+  var APPROVAL = { by: 'the owner', date: '2026-12-17', decision: 'Loading states with a known title' };
 
   var TASK_TITLE = '.hd-m05-window .hd-app .hd-m05-bar__center .hd-topbar__title';
   var GROUP_TITLE = '.hd-app .hd-topbar .hd-topbar__title';
@@ -41,36 +43,36 @@
   S['parallel-group-two-known-title'] = groupVariant(S['parallel-group-two']);
 
   function doc(route, text) {
-    docs[route] = '<p><strong>Provisional, not approved.</strong> ' + text + ' <a href="docs/decisions/README.md#loading-states-with-a-known-title">Decision record</a>.</p>';
+    docs[route] = '<p><strong>Approved by the owner · 2026-12-17.</strong> ' + text + ' The approved drawing is pinned at HarflowDesign <code>9709483</code>. <a href="docs/decisions/README.md#loading-states-with-a-known-title">Decision record</a>.</p>';
   }
-  function provisional(familyId, state, text) {
+  function approved(familyId, state, text) {
     doc(familyId + '/' + state.id, text);
-    return H.registerState(familyId, Object.assign({ status: 'provisional', approvalNote: NOTE }, state));
+    return H.registerState(familyId, Object.assign({ status: 'approved', approval: Object.assign({}, APPROVAL) }, state));
   }
 
-  provisional('task', {
+  approved('task', {
     id: 'loading-known-title', title: 'Loading · Title known', group: 'Loading',
     description: 'A task whose title is already known, for example from the sidebar: the top bar shows the title and the sidebar is the loaded one with the task selected; the status, meta, transcript and composer options are placeholders.',
     skeleton: { of: 'task/running-stop', spec: 'task-known-title' }
   }, 'Task · Loading with the title known. The title is drawn as in the loaded screen; the other data regions are those of Task · Loading. Task · Loading remains the state for a task whose title is not known yet.');
-  provisional('task', {
+  approved('task', {
     id: 'loading-pane-known-title', title: 'Loading · Right pane open · Title known', group: 'Loading',
     description: 'The same read with the right pane open: the top bar shows the known title, tab names are real and the pane body is a placeholder.',
     skeleton: { of: 'task/pane-running-open', spec: 'task-pane-known-title' }
   }, 'Task · Loading with the right pane open and the title known. Task · Loading · Right pane open remains the state for a task whose title is not known yet.');
-  provisional('parallel-group', {
+  approved('parallel-group', {
     id: 'loading-known-title', title: 'Loading · Title known', group: 'Loading',
     description: 'The lanes of a parallel group being read: the top bar shows the group title; the top bar facts, each lane header and its transcript are placeholders on the real lane frames and composers.',
     skeleton: { of: 'parallel-group/lanes', spec: 'parallel-group-known-title' }
-  }, 'Parallel group · Loading with the group title shown. Redraws Parallel group · Loading, whose title shimmers.');
-  provisional('parallel-group', {
+  }, 'Parallel group · Loading with the group title shown. A group opens by its name, so its title is always known.');
+  approved('parallel-group', {
     id: 'loading-known-title-minimum', title: 'Loading · Title known · 1000 × 620', group: 'Minimum window',
     description: 'The lanes of a parallel group while they are read, in the minimum window: the top bar shows the group title and no meta text, the lane contents are placeholders, and the lanes keep their 360 point floor and scroll horizontally.',
     minimum: { of: 'parallel-group/lanes', fixes: ['sidebar', 'lanes', 'topbar-meta'] }, skeleton: { spec: 'parallel-group-minimum-known-title' }
-  }, 'Parallel group · Loading at 1000 × 620 with the group title shown. Redraws Parallel group · Loading · 1000 × 620.');
-  provisional('parallel-group', {
+  }, 'Parallel group · Loading at 1000 × 620 with the group title shown. A group opens by its name, so its title is always known.');
+  approved('parallel-group', {
     id: 'loading-two-known-title', title: 'Loading · Member count unknown · Title known', group: 'Lane states',
     description: 'The lane frames while the member count is unknown: the top bar shows the group title; two frames, with the real top bar frame and composers.',
     skeleton: { of: 'parallel-group/two-lanes', spec: 'parallel-group-two-known-title' }
-  }, 'Parallel group · Loading with the member count unknown and the group title shown. Redraws Parallel group · Loading · Member count unknown.');
+  }, 'Parallel group · Loading with the member count unknown and the group title shown. A group opens by its name, so its title is always known.');
 })();

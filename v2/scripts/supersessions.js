@@ -68,7 +68,10 @@
     { route: 'app-states/engine-error', title: 'Engine not running', redirect: 'app-states/engine-call-failed', template: 'app-states/engine-error', basis: 'Owner decision 2026-11-23 (engine and runtime approval, answer 7): the mock-era engine-not-running specimen is replaced by the engine call failed and contract refused states', pins: 'app-states/engine-error at 344d56f' },
     { route: 'workflow-run/topbar-no-more', title: 'Run top bar · Run started line', redirect: 'workflow-run/orchestrator-attention', template: 'workflow-run/topbar-no-more', basis: 'Owner decision 2026-12-08: the workflow run highlights the orchestrator when it needs attention', pins: 'workflow-run/topbar-no-more at dbb933a' },
     { route: 'workflow-run/topbar-no-more-minimum', title: 'Run top bar · Run started line · 1000 × 620', redirect: 'workflow-run/orchestrator-attention-minimum', renderer: 'runQuestions', mount: 'topbar-no-more-minimum', template: 'workflow-run/topbar-no-more-minimum', basis: 'Owner decision 2026-12-08: the workflow run highlights the orchestrator when it needs attention', pins: 'workflow-run/topbar-no-more-minimum at dbb933a' },
-    { route: 'workflow-run/orchestrator-steering-waiting', title: 'Orchestrator waiting for you', redirect: 'workflow-run/orchestrator-attention-waiting', template: 'workflow-run/orchestrator-steering-waiting', basis: 'Owner decision 2026-12-08: the orchestrator waiting for a reply shows Needs you', pins: 'workflow-run/orchestrator-steering-waiting at dbb933a' }
+    { route: 'workflow-run/orchestrator-steering-waiting', title: 'Orchestrator waiting for you', redirect: 'workflow-run/orchestrator-attention-waiting', template: 'workflow-run/orchestrator-steering-waiting', basis: 'Owner decision 2026-12-08: the orchestrator waiting for a reply shows Needs you', pins: 'workflow-run/orchestrator-steering-waiting at dbb933a' },
+    { route: 'parallel-group/loading', title: 'Parallel group · Loading', redirect: 'parallel-group/loading-known-title', template: 'parallel-group/lanes', basis: 'Owner decision 2026-12-17: a parallel group opens by its name, so its loading screen shows the title', pins: 'parallel-group/loading at e2bfeba' },
+    { route: 'parallel-group/loading-minimum', title: 'Parallel group · Loading · 1000 × 620', redirect: 'parallel-group/loading-known-title-minimum', template: 'parallel-group/lanes', basis: 'Owner decision 2026-12-17: a parallel group opens by its name, so its loading screen shows the title', pins: 'parallel-group/loading-minimum at e2bfeba' },
+    { route: 'parallel-group/loading-two', title: 'Parallel group · Loading · Member count unknown', redirect: 'parallel-group/loading-two-known-title', template: 'parallel-group/two-lanes', basis: 'Owner decision 2026-12-17: a parallel group opens by its name, so its loading screen shows the title', pins: 'parallel-group/loading-two at e2bfeba' }
   ];
 
   HFV2.retired = RETIRED.map(function (entry) {
@@ -80,10 +83,7 @@
 
   // Redraws awaiting owner approval. Both states of a pair stay listed. On sign-off the pair moves into
   // RETIRED above and existing redirects are repointed to the accepted redraw. Source templates stay
-  // when other states derive from them. Three parallel group loading pairs await approval.
-  HFV2.pendingRedraw = [
-    { older: 'parallel-group/loading', newer: 'parallel-group/loading-known-title' },
-    { older: 'parallel-group/loading-minimum', newer: 'parallel-group/loading-known-title-minimum' },
-    { older: 'parallel-group/loading-two', newer: 'parallel-group/loading-two-known-title' }
-  ];
+  // when other states derive from them. No redraw awaits approval: the three parallel group loading pairs
+  // were approved on 2026-12-17.
+  HFV2.pendingRedraw = [];
 })();

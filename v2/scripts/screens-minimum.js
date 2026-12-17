@@ -45,11 +45,7 @@
     description: 'The waiting list while its requests are read, in the minimum window: the request cards are placeholders, and the sidebar keeps its fixed header and footer with one scrolling body.',
     minimum: { of: 'needs-you/waiting', fixes: ['sidebar'] }, skeleton: { spec: 'needs-you' }
   });
-  minimum('parallel-group', {
-    id: 'loading-minimum', title: 'Loading · 1000 × 620',
-    description: 'The lanes of a parallel group while they are read, in the minimum window: the lane contents are placeholders, the lanes keep their 360 point floor and scroll horizontally, and the top bar shows no meta text.',
-    minimum: { of: 'parallel-group/lanes', fixes: ['sidebar', 'lanes', 'topbar-meta'] }, skeleton: { spec: 'parallel-group-minimum' }
-  });
+  // parallel-group/loading-minimum was retired on 2026-12-17 for its known-title redraw; its skeleton spec stays.
   minimum('workflow-run', {
     id: 'loading-parallel-minimum', title: 'Loading · 1000 × 620',
     description: 'A run as lanes while it is read, in the minimum window: the lane contents are placeholders, the lanes keep their 360 point floor and scroll horizontally, and the top bar shows no meta text.',

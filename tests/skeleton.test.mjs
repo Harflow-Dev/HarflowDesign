@@ -19,7 +19,7 @@ function loadRuntime() {
 }
 const HFV2 = loadRuntime();
 const json = value => JSON.parse(JSON.stringify(value));
-const loadingStates = HFV2.registry.families.flatMap(family => family.states.filter(state => state.skeleton && !state.minimum && state.group === 'Loading' && state.status !== 'provisional').map(state => ({ family, state, route: `${family.id}/${state.id}` })));
+const loadingStates = HFV2.registry.families.flatMap(family => family.states.filter(state => state.skeleton && !state.minimum && state.group === 'Loading' && state.status !== 'provisional' && !/known-title$/.test(state.skeleton.spec)).map(state => ({ family, state, route: `${family.id}/${state.id}` })));
 const KINDS = ['rows', 'html', 'custom', 'text', 'fill', 'hide', 'remove', 'disable', 'drop', 'attr', 'settext', 'pin'];
 const REGION_KINDS = ['rows', 'html', 'custom'];
 
@@ -29,7 +29,6 @@ const REFERENCES = {
   'sidebar/loading': 'new-task/centered-empty',
   'task/loading': 'task/running-stop',
   'task/loading-pane': 'task/pane-running-open',
-  'parallel-group/loading': 'parallel-group/lanes',
   'needs-you/loading': 'needs-you/waiting',
   'menu-bar/loading': 'menu-bar/busy-approve-once',
   'workflows/loading': 'workflows/list',
@@ -94,7 +93,8 @@ test('every loading state is approved, carries its own decision and no approval 
     assert.ok(!('approvalNote' in state), `${route} carries no approval note`);
     assert.equal(HFV2.approvalLine(HFV2.findFamily(route.split('/')[0]), state), `Approved by the owner on 2026-11-08 · ${decision}`, route);
   }
-  assert.equal(loadingStates.length, 16);
+  // parallel-group/loading was retired on 2026-12-17 for its known-title redraw, which is tested below.
+  assert.equal(loadingStates.length, 15);
 });
 
 test('the loading strip shows the decision of its own route', () => {
@@ -290,37 +290,59 @@ test('patterns are not shaped by fixtures: equal rows per card, a fixed-count ta
   assert.ok(HFV2.skeletonSpecs['workflow-editor'].ops.some(op => op.kind === 'fill' && /button\.hd-form-row/.test(op.sel)), 'the fallback disclosure is replaced, not left without a name');
 });
 
-// ---- Loading with a known title (provisional) ----
+// ---- Loading with a known title (approved by the owner on 2026-12-17) ----
 // Each redraws an approved loading state with the title shown. The task states keep task/loading for a title that is
-// not known yet and draw the loaded sidebar; the parallel group states are pending redraws of the approved ones.
+// not known yet and draw the loaded sidebar; the parallel group states replaced the earlier ones, which are retired and
+// redirect to them. `was` records the frame of each retired state, which the redraw keeps.
 const KNOWN_TITLE = [
-  { route: 'task/loading-known-title', older: 'task/loading', spec: 'task-known-title', base: 'task', known: ['title', 'sidebar'], pending: false },
-  { route: 'task/loading-pane-known-title', older: 'task/loading-pane', spec: 'task-pane-known-title', base: 'task-pane', known: ['title', 'sidebar'], pending: false },
-  { route: 'parallel-group/loading-known-title', older: 'parallel-group/loading', spec: 'parallel-group-known-title', base: 'parallel-group', known: ['title'], pending: true },
-  { route: 'parallel-group/loading-known-title-minimum', older: 'parallel-group/loading-minimum', spec: 'parallel-group-minimum-known-title', base: 'parallel-group-minimum', known: ['title'], pending: true },
-  { route: 'parallel-group/loading-two-known-title', older: 'parallel-group/loading-two', spec: 'parallel-group-two-known-title', base: 'parallel-group-two', known: ['title'], pending: true }
+  { route: 'task/loading-known-title', older: 'task/loading', spec: 'task-known-title', base: 'task', known: ['title', 'sidebar'], retired: false },
+  { route: 'task/loading-pane-known-title', older: 'task/loading-pane', spec: 'task-pane-known-title', base: 'task-pane', known: ['title', 'sidebar'], retired: false },
+  { route: 'parallel-group/loading-known-title', older: 'parallel-group/loading', spec: 'parallel-group-known-title', base: 'parallel-group', known: ['title'], retired: true,
+    was: { group: 'Loading', minimum: null, of: 'parallel-group/lanes' } },
+  { route: 'parallel-group/loading-known-title-minimum', older: 'parallel-group/loading-minimum', spec: 'parallel-group-minimum-known-title', base: 'parallel-group-minimum', known: ['title'], retired: true,
+    was: { group: 'Minimum window', minimum: { of: 'parallel-group/lanes', fixes: ['sidebar', 'lanes', 'topbar-meta'] }, of: undefined } },
+  { route: 'parallel-group/loading-two-known-title', older: 'parallel-group/loading-two', spec: 'parallel-group-two-known-title', base: 'parallel-group-two', known: ['title'], retired: true,
+    was: { group: 'Lane states', minimum: null, of: 'parallel-group/two-lanes' } }
 ];
+const KNOWN_TITLE_APPROVAL = { by: 'the owner', date: '2026-12-17', decision: 'Loading states with a known title' };
 const stateAt = route => HFV2.findState(HFV2.findFamily(route.split('/')[0]), route.split('/')[1]);
 
-test('loading with a known title: provisional states that draw the approved loading state with the title shown', () => {
+test('loading with a known title: approved states that draw the approved loading state with the title shown', () => {
+  assert.deepEqual(json(HFV2.pendingRedraw), [], 'no redraw awaits approval');
   for (const k of KNOWN_TITLE) {
-    const state = stateAt(k.route), older = stateAt(k.older);
+    const state = stateAt(k.route);
     assert.ok(state, `${k.route} is registered`);
-    assert.equal(state.status, 'provisional', k.route);
-    assert.equal(state.approval, undefined, `${k.route} carries no approval object`);
-    assert.equal(HFV2.describe(k.route).approval, 'Provisional · not approved', k.route);
-    assert.equal(older.status, 'approved', `${k.older} keeps its approval`);
-    assert.equal(state.group, older.group, `${k.route} sits in the group of ${k.older}`);
-    assert.deepEqual(json(state.minimum || null), json(older.minimum || null), `${k.route} has the frame of ${k.older}`);
-    assert.equal(state.skeleton.of, older.skeleton.of, `${k.route} mirrors the loaded state of ${k.older}`);
-    assert.equal(older.skeleton.spec, k.base, `${k.older} still draws ${k.base}`);
+    assert.equal(state.status, 'approved', k.route);
+    assert.deepEqual(json(state.approval), KNOWN_TITLE_APPROVAL, k.route);
+    assert.ok(!('approvalNote' in state), `${k.route} carries no approval note`);
+    assert.equal(HFV2.describe(k.route).approval, 'Approved by the owner on 2026-12-17 · Loading states with a known title', k.route);
     assert.equal(state.skeleton.spec, k.spec);
-    assert.ok(HFV2.componentDocs[k.route].includes('decisions/README.md#loading-states-with-a-known-title'), `${k.route} links its decision record`);
-    const d = HFV2.describe(k.route), o = HFV2.describe(k.older);
-    assert.equal(d.templateKey, o.templateKey);
-    assert.equal(d.renderer, o.renderer);
-    assert.equal(d.mount, o.mount);
-    assert.equal(json(HFV2.pendingRedraw).some(pair => pair.older === k.older && pair.newer === k.route), k.pending, `${k.route} pending pair`);
+    const guide = HFV2.componentDocs[k.route];
+    assert.ok(guide.includes('decisions/README.md#loading-states-with-a-known-title'), `${k.route} links its decision record`);
+    assert.ok(guide.startsWith('<p><strong>Approved by the owner · 2026-12-17.</strong>') && guide.includes('<code>9709483</code>'), `${k.route} guide is approved and pins the drawing`);
+    assert.ok(!/provisional|not approved|pending/i.test(guide + state.title + state.description), `${k.route} says nothing provisional`);
+    const d = HFV2.describe(k.route);
+    if (k.retired) {
+      assert.equal(stateAt(k.older), null, `${k.older} is retired`);
+      assert.equal(HFV2.routeRedirects[k.older], k.route, `${k.older} opens ${k.route}`);
+      assert.equal(state.group, k.was.group, `${k.route} sits in the group of ${k.older}`);
+      assert.deepEqual(json(state.minimum || null), json(k.was.minimum), `${k.route} has the frame of ${k.older}`);
+      assert.equal(state.skeleton.of, k.was.of, `${k.route} mirrors the loaded state of ${k.older}`);
+      const loaded = HFV2.describe(k.was.of || k.was.minimum.of);
+      assert.equal(d.templateKey, loaded.templateKey);
+      assert.equal(d.renderer, loaded.renderer);
+    } else {
+      const older = stateAt(k.older), o = HFV2.describe(k.older);
+      assert.equal(older.status, 'approved', `${k.older} keeps its approval`);
+      assert.ok(!(k.older in HFV2.routeRedirects), `${k.older} stays for a title that is not known yet`);
+      assert.equal(state.group, older.group, `${k.route} sits in the group of ${k.older}`);
+      assert.deepEqual(json(state.minimum || null), json(older.minimum || null), `${k.route} has the frame of ${k.older}`);
+      assert.equal(state.skeleton.of, older.skeleton.of, `${k.route} mirrors the loaded state of ${k.older}`);
+      assert.equal(older.skeleton.spec, k.base, `${k.older} still draws ${k.base}`);
+      assert.equal(d.templateKey, o.templateKey);
+      assert.equal(d.renderer, o.renderer);
+      assert.equal(d.mount, o.mount);
+    }
   }
 });
 
@@ -349,11 +371,12 @@ test('loading with a known title: the spec is the approved spec without the titl
   }
 });
 
-test('loading with a known title: a provisional loading strip, and the approved strips are unchanged', () => {
-  const strip = HFV2.loadingStrip(undefined);
-  assert.equal(strip.heading, 'Provisional · not approved');
-  assert.match(strip.note, /^Provisional\. /);
-  assert.match(strip.note, /the title already known and the loaded sidebar are shown/);
+test('loading with a known title: its own approved loading strip, and the earlier strips are unchanged', () => {
+  const strip = HFV2.loadingStrip('Loading states with a known title');
+  assert.equal(strip.heading, 'Approved · Loading states with a known title · Owner 2026-12-17');
+  assert.match(strip.note, /^Approved by the owner, 2026-12-17\. /);
+  assert.match(strip.note, /the title already known is shown, with the loaded sidebar for a task/);
+  assert.equal(HFV2.loadingStrip(undefined).heading, 'Provisional · not approved');
   assert.equal(HFV2.loadingStrip('Loading states').heading, 'Approved · Loading states · Owner 2026-11-08');
 });
 

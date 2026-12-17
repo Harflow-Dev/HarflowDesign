@@ -29,8 +29,6 @@
     skeleton: { of: 'task/pane-running-open', spec: 'task-pane' }
   });
 
-  loading('parallel-group', {
-    id: 'loading', title: 'Loading', description: 'The lanes of a parallel group being read: the top bar facts, each lane header and its transcript are placeholders on the real lane frames and composers.',
-    skeleton: { of: 'parallel-group/lanes', spec: 'parallel-group' }
-  });
+  // parallel-group/loading was retired on 2026-12-17: its known-title redraw replaced it (states-titled-loading.js).
+  // Its skeleton spec 'parallel-group' stays in skeleton-specs.js because the redraw derives from it.
 })();

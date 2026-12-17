@@ -10,7 +10,7 @@ The routes of the base screens, the brand book, the foundations and the componen
 
 ## Retired routes
 
-The owner replaced these designs on 2026-11-08, nine of them by answering the replacement questions and eighteen by accepting the centered and transcript redraws. A further route, `new-task/centered-starting`, was retired on 2026-11-09, when the owner approved its redraw without the status row. The route still opens, and it shows the replacement. The address bar then shows the replacement route. Another route, `harness-runtime/installing-sidebar`, was retired on 2026-11-14, when the owner dropped the sidebar card draft for the runtime update of an already set-up app; it opens `harness-runtime/updating`, which the owner approved on 2026-11-15. Three further routes were retired on 2026-11-15, when the owner approved their redraws: `task/approval` opens `task/approval-exact`, which removes "Approve for this task", and `menu-bar/busy` and `menu-bar/busy-minimum` open `menu-bar/busy-approve-once` and `menu-bar/busy-approve-once-minimum`, which name the request's button Approve once. The templates of `task/approval` and `menu-bar/busy` stay, because the approval states are drawn from them. Eight further routes were retired on 2026-11-20, when the owner chose the run top bar: `workflow-run/topbar-started`, `topbar-counts`, `topbar-more-actions` and `topbar-more-actions-disabled`, each with its `-minimum` twin, now open `workflow-run/orchestrator-attention` or its `-minimum` twin (the started line, elapsed time in the sidebar row, and the orchestrator attention cue). Their templates were deleted with them; no renderer clones them. Two further routes were retired on 2026-11-23: `app-states/setup`, when the owner decided that first run keeps the implemented runtime pane (it opens `harness-runtime/install-required`), and `app-states/engine-error`, when the owner approved the engine and runtime states (it opens `app-states/engine-call-failed`). Their templates were deleted with them. The decisions record gives the basis and the commits where the old design can be seen.
+The owner replaced these designs on 2026-11-08, nine of them by answering the replacement questions and eighteen by accepting the centered and transcript redraws. A further route, `new-task/centered-starting`, was retired on 2026-11-09, when the owner approved its redraw without the status row. The route still opens, and it shows the replacement. The address bar then shows the replacement route. Another route, `harness-runtime/installing-sidebar`, was retired on 2026-11-14, when the owner dropped the sidebar card draft for the runtime update of an already set-up app; it opens `harness-runtime/updating`, which the owner approved on 2026-11-15. Three further routes were retired on 2026-11-15, when the owner approved their redraws: `task/approval` opens `task/approval-exact`, which removes "Approve for this task", and `menu-bar/busy` and `menu-bar/busy-minimum` open `menu-bar/busy-approve-once` and `menu-bar/busy-approve-once-minimum`, which name the request's button Approve once. The templates of `task/approval` and `menu-bar/busy` stay, because the approval states are drawn from them. Eight further routes were retired on 2026-11-20, when the owner chose the run top bar: `workflow-run/topbar-started`, `topbar-counts`, `topbar-more-actions` and `topbar-more-actions-disabled`, each with its `-minimum` twin, now open `workflow-run/orchestrator-attention` or its `-minimum` twin (the started line, elapsed time in the sidebar row, and the orchestrator attention cue). Their templates were deleted with them; no renderer clones them. Two further routes were retired on 2026-11-23: `app-states/setup`, when the owner decided that first run keeps the implemented runtime pane (it opens `harness-runtime/install-required`), and `app-states/engine-error`, when the owner approved the engine and runtime states (it opens `app-states/engine-call-failed`). Their templates were deleted with them. Three further routes were retired on 2026-12-17, when the owner approved the loading states with a known title: `parallel-group/loading`, `parallel-group/loading-minimum` and `parallel-group/loading-two` open `parallel-group/loading-known-title`, `parallel-group/loading-known-title-minimum` and `parallel-group/loading-two-known-title`, because a group opens by its name. Their skeleton specs stay, because the redraws derive from them. The decisions record gives the basis and the commits where the old design can be seen.
 
 | Retired route | Opens | Screen and state |
 | --- | --- | --- |
@@ -61,6 +61,9 @@ The owner replaced these designs on 2026-11-08, nine of them by answering the re
 | `statistics/all-time` | `statistics/overview` | Statistics · 30 days default |
 | `app-states/setup` | `harness-runtime/install-required` | Runtime · Installation required |
 | `app-states/engine-error` | `app-states/engine-call-failed` | Work could not be refreshed |
+| `parallel-group/loading` | `parallel-group/loading-known-title` | Parallel group · Loading · Title known |
+| `parallel-group/loading-minimum` | `parallel-group/loading-known-title-minimum` | Parallel group · Loading · Title known · 1000 × 620 |
+| `parallel-group/loading-two` | `parallel-group/loading-two-known-title` | Parallel group · Loading · Two lanes · Title known |
 
 The earlier routes `m04-proposal/*` and `d2b-proposal/*` of the retired states (listed below) reach the same replacements through their alias followed by the redirect. `sidebar/centered-expanded` was a duplicate of `new-task/centered-empty` and opens it.
 
@@ -137,19 +140,26 @@ Approved by the owner on 2026-11-20 (relayed by the coordinator after the owner 
 
 The `workflow-run/orchestrator-steering-open`, `-waiting` and `-unknown` states gained a Dismiss action on the same day. The waiting route now opens the approved `orchestrator-attention-waiting` state.
 
+## Loading routes with a known title
+
+These are canonical routes with no earlier name of their own; they are approved (owner, 2026-12-17; drawing pinned at `9709483`). The decisions record has the basis ([decisions](decisions/README.md#loading-states-with-a-known-title)).
+
+| Route | Draws |
+| --- | --- |
+| `task/loading-known-title`, `task/loading-pane-known-title` | `task/loading` and `task/loading-pane`, with the title shown and the loaded sidebar; `task/loading` and `task/loading-pane` stay for a title that is not known yet |
+| `parallel-group/loading-known-title`, `parallel-group/loading-known-title-minimum`, `parallel-group/loading-two-known-title` | The retired `parallel-group/loading`, `parallel-group/loading-minimum` and `parallel-group/loading-two`, with the group title shown; the retired routes open them |
+
 ## Provisional routes
 
-These are canonical routes with no earlier name; they are not aliases or redirects, and none is approved. The decisions record has the basis ([decisions](decisions/README.md#loading-states-with-a-known-title)).
+These are canonical routes with no earlier name; they are not aliases or redirects, and none is approved.
 
 | Provisional route | Draws |
 | --- | --- |
-| `task/loading-known-title`, `task/loading-pane-known-title` | `task/loading` and `task/loading-pane`, with the title shown and the loaded sidebar; standalone, no pending pair: the approved states stay for a title that is not known yet |
-| `parallel-group/loading-known-title`, `parallel-group/loading-known-title-minimum`, `parallel-group/loading-two-known-title` | `parallel-group/loading`, `parallel-group/loading-minimum` and `parallel-group/loading-two`, with the group title shown |
 | `workflow-run/orchestrator-steering-command-refused`, plus `-minimum` | `workflow-run/orchestrator-selected` with a refused command; drawn on the owner's answers of 2026-11-20 and not yet seen ([held conversations](decisions/orchestrator-steering-held.md)); standalone, no pending pair |
 
 ### Redraws awaiting approval
 
-`parallel-group/loading-known-title`, `parallel-group/loading-known-title-minimum` and `parallel-group/loading-two-known-title` redraw `parallel-group/loading`, `parallel-group/loading-minimum` and `parallel-group/loading-two` with the group title shown, because a group's title is always known. The three pairs stay listed until the owner decides. When the owner approves them, the three approved states are retired and open the redraws.
+None. The three parallel group loading pairs were pending until 2026-12-17; the owner approved the redraws with the group title shown, and the three earlier routes are retired (see "Retired routes").
 
 The exact-action approval and the two menu bar relabels were pending until 2026-11-15; the owner approved them and the three earlier routes are retired (see "Retired routes").
 
@@ -175,7 +185,6 @@ These are canonical routes with no earlier name; they are not aliases or redirec
 | `sidebar/loading` | `new-task/centered-empty` |
 | `task/loading` | `task/running-stop` |
 | `task/loading-pane` | `task/pane-running-open` |
-| `parallel-group/loading` | `parallel-group/lanes` |
 | `needs-you/loading` | `needs-you/waiting` |
 | `menu-bar/loading` | `menu-bar/busy-approve-once`; the request cards are placeholders, so the label of the button is not shown |
 | `workflows/loading` | `workflows/list` |
@@ -189,11 +198,11 @@ These are canonical routes with no earlier name; they are not aliases or redirec
 | `settings/loading-mcp-approvals` | `settings/mcp-approvals` |
 | `components/skeleton-shimmer` | The primitive |
 
-`sidebar/history-loading` is retired and opens `sidebar/loading`. The provisional loading states with a known title are listed under "Provisional routes".
+`sidebar/history-loading` is retired and opens `sidebar/loading`. `parallel-group/loading` is retired and opens `parallel-group/loading-known-title`. The loading states with a known title are listed under "Loading routes with a known title".
 
 ## Minimum window routes
 
-These are canonical routes with no earlier name. Each draws the state in the second column at 1000 × 620 with the fixes the window needs (the loading routes add the loading skeleton); they are approved ([decisions](decisions/README.md#minimum-window)). None declares a view. Every loading state in this table and under "Loading routes", including those at 1000 × 620, is approved; the provisional states that show a known title are not.
+These are canonical routes with no earlier name. Each draws the state in the second column at 1000 × 620 with the fixes the window needs (the loading routes add the loading skeleton); they are approved ([decisions](decisions/README.md#minimum-window)). None declares a view. Every loading state in this table and under "Loading routes", including those at 1000 × 620, is approved, including the states that show a known title (owner, 2026-12-17).
 
 | Minimum window route | Derived from |
 | --- | --- |
@@ -204,7 +213,7 @@ These are canonical routes with no earlier name. Each draws the state in the sec
 | `workflow-editor/orchestrator-minimum` | `workflow-editor/orchestrator` |
 | `menu-bar/busy-approve-once-minimum` | `menu-bar/busy-approve-once`; approved on 2026-11-15, it replaces the retired `menu-bar/busy-minimum` |
 | `needs-you/loading-minimum` | `needs-you/waiting-minimum` with its loading skeleton |
-| `parallel-group/loading-minimum` | `parallel-group/lanes-minimum` with its loading skeleton |
+| `parallel-group/loading-known-title-minimum` | `parallel-group/lanes-minimum` with its loading skeleton and the group title; approved on 2026-12-17, it replaces the retired `parallel-group/loading-minimum` |
 | `workflow-run/loading-parallel-minimum` | `workflow-run/parallel-minimum` with its loading skeleton |
 | `workflow-editor/loading-minimum` | `workflow-editor/node-selected-minimum` with its loading skeleton |
 | `menu-bar/loading-minimum` | `menu-bar/busy-approve-once` at 1000 × 620 with its loading skeleton; the request cards are placeholders |
