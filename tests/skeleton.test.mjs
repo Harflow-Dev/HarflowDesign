@@ -126,8 +126,8 @@ test('sidebar/loading replaced sidebar/history-loading; no pending redraw pair n
 test('specs are complete: frame, label, region ops, valid kinds and an allowlist', () => {
   // The loading drafts at 1000 × 620 (tests/minimum-frame.test.mjs) use the approved specs and their minimum variants.
   const draftSpecs = HFV2.registry.families.flatMap(f => f.states.filter(s => s.skeleton && s.minimum && s.status === 'approved').map(s => s.skeleton.spec));
-  assert.equal(draftSpecs.length, 5);
-  const knownTitleSpecs = KNOWN_TITLE.map(k => k.spec);
+  assert.equal(draftSpecs.length, 7);
+  const knownTitleSpecs = [...KNOWN_TITLE, ...KNOWN_NAME].map(k => k.spec);
   const used = new Set([...loadingStates.map(({ state }) => state.skeleton.spec), ...draftSpecs, ...knownTitleSpecs]);
   for (const key of used) assert.ok(HFV2.skeletonSpecs[key], `spec ${key} exists`);
   for (const [key, spec] of Object.entries(HFV2.skeletonSpecs).filter(([key]) => used.has(key))) {
@@ -305,6 +305,17 @@ const KNOWN_TITLE = [
     was: { group: 'Lane states', minimum: null, of: 'parallel-group/two-lanes' } }
 ];
 const KNOWN_TITLE_APPROVAL = { by: 'the owner', date: '2026-12-17', decision: 'Loading states with a known title' };
+// Loading with a known workflow name (approved by the owner on 2026-12-17, answering the owner check the known-title
+// decision left open). Each draws an approved workflow loading state with only the title op dropped; the earlier state
+// stays for a workflow whose name is not known yet.
+const KNOWN_NAME = [
+  { route: 'workflow-editor/loading-known-title', older: 'workflow-editor/loading', spec: 'workflow-editor-known-title', base: 'workflow-editor' },
+  { route: 'workflow-editor/loading-known-title-minimum', older: 'workflow-editor/loading-minimum', spec: 'workflow-editor-minimum-known-title', base: 'workflow-editor-minimum' },
+  { route: 'workflow-run/loading-known-title', older: 'workflow-run/loading', spec: 'workflow-run-known-title', base: 'workflow-run' },
+  { route: 'workflow-run/loading-parallel-known-title', older: 'workflow-run/loading-parallel', spec: 'workflow-run-parallel-known-title', base: 'workflow-run-parallel' },
+  { route: 'workflow-run/loading-parallel-known-title-minimum', older: 'workflow-run/loading-parallel-minimum', spec: 'workflow-run-parallel-minimum-known-title', base: 'workflow-run-parallel-minimum' }
+];
+const KNOWN_NAME_APPROVAL = { by: 'the owner', date: '2026-12-17', decision: 'Loading states with a known workflow name' };
 const stateAt = route => HFV2.findState(HFV2.findFamily(route.split('/')[0]), route.split('/')[1]);
 
 test('loading with a known title: approved states that draw the approved loading state with the title shown', () => {
@@ -380,3 +391,54 @@ test('loading with a known title: its own approved loading strip, and the earlie
   assert.equal(HFV2.loadingStrip('Loading states').heading, 'Approved · Loading states · Owner 2026-11-08');
 });
 
+
+test('loading with a known workflow name: approved states beside the earlier ones, drawn from the same loaded state', () => {
+  for (const k of KNOWN_NAME) {
+    const state = stateAt(k.route), older = stateAt(k.older);
+    assert.ok(state, `${k.route} is registered`);
+    assert.equal(state.status, 'approved', k.route);
+    assert.deepEqual(json(state.approval), KNOWN_NAME_APPROVAL, k.route);
+    assert.ok(!('approvalNote' in state), `${k.route} carries no approval note`);
+    assert.equal(HFV2.describe(k.route).approval, 'Approved by the owner on 2026-12-17 · Loading states with a known workflow name', k.route);
+    assert.equal(state.skeleton.spec, k.spec);
+    const guide = HFV2.componentDocs[k.route];
+    assert.ok(guide.startsWith('<p><strong>Approved by the owner · 2026-12-17.</strong>'), `${k.route} guide is approved`);
+    assert.ok(guide.includes('decisions/README.md#loading-states-with-a-known-workflow-name'), `${k.route} links its decision record`);
+    assert.ok(!/provisional|not approved|pending/i.test(guide + state.title + state.description), `${k.route} says nothing provisional`);
+    assert.ok(older && older.status === 'approved', `${k.older} keeps its approval`);
+    assert.ok(!(k.older in HFV2.routeRedirects), `${k.older} stays for a name that is not known yet`);
+    assert.equal(older.skeleton.spec, k.base, `${k.older} still draws ${k.base}`);
+    assert.equal(state.group, older.group, `${k.route} sits in the group of ${k.older}`);
+    assert.deepEqual(json(state.minimum || null), json(older.minimum || null), `${k.route} has the frame of ${k.older}`);
+    assert.equal(state.skeleton.of, older.skeleton.of, `${k.route} mirrors the loaded state of ${k.older}`);
+    const d = HFV2.describe(k.route), o = HFV2.describe(k.older);
+    assert.equal(d.templateKey, o.templateKey);
+    assert.equal(d.renderer, o.renderer);
+    assert.equal(d.mount, o.mount);
+  }
+});
+
+test('loading with a known workflow name: the spec is the approved spec without the title op, and nothing else', () => {
+  const TITLE = '.hd-app .hd-topbar .hd-topbar__title';
+  for (const k of KNOWN_NAME) {
+    const base = HFV2.skeletonSpecs[k.base], spec = HFV2.skeletonSpecs[k.spec];
+    const dropped = base.ops.filter(op => !spec.ops.includes(op));
+    assert.deepEqual(json(dropped.map(op => [op.sel, op.kind])), [[TITLE, 'text']], `${k.spec} drops only the title block`);
+    assert.deepEqual(json(spec.known), ['title']);
+    assert.deepEqual(json(spec.chrome), json(base.chrome), `${k.spec} keeps the allowlist of ${k.base}`);
+    assert.equal(spec.label, base.label);
+    assert.equal(spec.frame, base.frame);
+    assert.ok(!('known' in base), `the approved spec ${k.base} shows no known data`);
+    assert.ok(base.ops.some(op => op.sel === TITLE && op.kind === 'text'), `the approved spec ${k.base} still shimmers the name`);
+  }
+  // The run's node pane title is a node name, not the workflow name, so it stays a placeholder.
+  assert.ok(HFV2.skeletonSpecs['workflow-run-known-title'].ops.some(op => /hd-pane__head \.hd-topbar__title$/.test(op.sel) && op.kind === 'text'));
+});
+
+test('loading with a known workflow name: its own approved loading strip', () => {
+  const strip = HFV2.loadingStrip('Loading states with a known workflow name');
+  assert.equal(strip.heading, 'Approved · Loading states with a known workflow name · Owner 2026-12-17');
+  assert.match(strip.note, /^Approved by the owner, 2026-12-17\. /);
+  assert.match(strip.note, /the workflow name already known is shown in the top bar/);
+  assert.equal(HFV2.loadingStrip('Loading states with a known title').heading, 'Approved · Loading states with a known title · Owner 2026-12-17');
+});

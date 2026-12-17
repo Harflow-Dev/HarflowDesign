@@ -148,6 +148,8 @@ These are canonical routes with no earlier name of their own; they are approved 
 | --- | --- |
 | `task/loading-known-title`, `task/loading-pane-known-title` | `task/loading` and `task/loading-pane`, with the title shown and the loaded sidebar; `task/loading` and `task/loading-pane` stay for a title that is not known yet |
 | `parallel-group/loading-known-title`, `parallel-group/loading-known-title-minimum`, `parallel-group/loading-two-known-title` | The retired `parallel-group/loading`, `parallel-group/loading-minimum` and `parallel-group/loading-two`, with the group title shown; the retired routes open them |
+| `workflow-editor/loading-known-title`, `workflow-editor/loading-known-title-minimum` | `workflow-editor/loading` and `workflow-editor/loading-minimum`, with the workflow name shown; the earlier routes stay for a name not known yet (owner, 2026-12-17, [decision](decisions/README.md#loading-states-with-a-known-workflow-name)) |
+| `workflow-run/loading-known-title`, `workflow-run/loading-parallel-known-title`, `workflow-run/loading-parallel-known-title-minimum` | `workflow-run/loading`, `workflow-run/loading-parallel` and `workflow-run/loading-parallel-minimum`, with the workflow name shown; the earlier routes stay for a name not known yet (owner, 2026-12-17, [decision](decisions/README.md#loading-states-with-a-known-workflow-name)) |
 
 ## Provisional routes
 
@@ -216,6 +218,8 @@ These are canonical routes with no earlier name. Each draws the state in the sec
 | `parallel-group/loading-known-title-minimum` | `parallel-group/lanes-minimum` with its loading skeleton and the group title; approved on 2026-12-17, it replaces the retired `parallel-group/loading-minimum` |
 | `workflow-run/loading-parallel-minimum` | `workflow-run/parallel-minimum` with its loading skeleton |
 | `workflow-editor/loading-minimum` | `workflow-editor/node-selected-minimum` with its loading skeleton |
+| `workflow-run/loading-parallel-known-title-minimum` | `workflow-run/parallel-minimum` with its loading skeleton and the workflow name; approved on 2026-12-17 |
+| `workflow-editor/loading-known-title-minimum` | `workflow-editor/node-selected-minimum` with its loading skeleton and the workflow name; approved on 2026-12-17 |
 | `menu-bar/loading-minimum` | `menu-bar/busy-approve-once` at 1000 × 620 with its loading skeleton; the request cards are placeholders |
 
 ## Moved routes

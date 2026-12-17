@@ -62,7 +62,9 @@ Each screen with a first load has one Loading state, drawn from the loaded state
 | Menu bar | Loading | `menu-bar/loading` | `menu-bar/busy-approve-once`; the request cards are placeholders |
 | Workflows | Loading | `workflows/loading` | `workflows/list` |
 | Workflow editor | Loading | `workflow-editor/loading` | `workflow-editor/node-selected` |
+| Workflow editor | Loading · Name known | `workflow-editor/loading-known-title` | `workflow-editor/node-selected` with the workflow name shown; approved 2026-12-17 |
 | Workflow run | Loading, Loading · Parallel view | `workflow-run/loading`, `workflow-run/loading-parallel` | `workflow-run/on-demand`, `workflow-run/parallel` |
+| Workflow run | Loading · Name known, Loading · Parallel view · Name known | `workflow-run/loading-known-title`, `workflow-run/loading-parallel-known-title` | `workflow-run/on-demand`, `workflow-run/parallel` with the workflow name shown; approved 2026-12-17 |
 | Resources | Loading | `resources/loading` | `resources/slots` |
 | Statistics | Loading | `statistics/loading` | `statistics/overview` |
 | Settings | Loading · General, Harnesses, MCP approvals | `settings/loading-general`, `loading-harnesses`, `loading-mcp-approvals` | `settings/general`, `harnesses`, `mcp-approvals` |
@@ -85,6 +87,8 @@ Ten approved states draw five loaded screens and five loading states at 1000 × 
 | Parallel group | Loading · Title known · 1000 × 620 | `parallel-group/loading-known-title-minimum` | `parallel-group/lanes-minimum` with its loading skeleton and the group title; approved 2026-12-17, it replaces the retired `parallel-group/loading-minimum` |
 | Workflow run | Loading · 1000 × 620 | `workflow-run/loading-parallel-minimum` | `workflow-run/parallel-minimum` with its loading skeleton |
 | Workflow editor | Loading · 1000 × 620 | `workflow-editor/loading-minimum` | `workflow-editor/node-selected-minimum` with its loading skeleton |
+| Workflow run | Loading · Parallel view · Name known · 1000 × 620 | `workflow-run/loading-parallel-known-title-minimum` | `workflow-run/parallel-minimum` with its loading skeleton and the workflow name; approved 2026-12-17 |
+| Workflow editor | Loading · Name known · 1000 × 620 | `workflow-editor/loading-known-title-minimum` | `workflow-editor/node-selected-minimum` with its loading skeleton and the workflow name; approved 2026-12-17 |
 | Menu bar | Loading · 1000 × 620 | `menu-bar/loading-minimum` | `menu-bar/busy-approve-once` at 1000 × 620 with its loading skeleton |
 | Task | Queued messages, Message delivering, Message delivered, Message cancelled, Send now refused, Delivery uncertain, Messages unavailable, Queued on a finished task | `task/message-queued`, `message-delivering`, `message-delivered`, `message-cancelled`, `message-send-now-refused`, `message-uncertain`, `message-unsupported`, `message-queued-settled` | Approved by the owner, 2026-11-15. The task screen frame with queued-message bubbles and a composer addition; `task/running-stop` or `task/failed-continue` underneath. Decision record: [Queued messages and approval states](decisions/README.md#queued-messages-and-approval-states) |
 | Task | Exact action, Approval no longer current, Approval expired, Approval answered elsewhere, Approval response refused, Approval delivery uncertain | `task/approval-exact`, `approval-stale`, `approval-expired`, `approval-answered-elsewhere`, `approval-refused`, `approval-uncertain` | Approved by the owner, 2026-11-15. The approval card of the task screen with one block replaced. `task/approval-exact` replaces `task/approval`, which is retired and opens it; it removes "Approve for this task" |

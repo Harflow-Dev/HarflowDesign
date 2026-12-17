@@ -24,7 +24,10 @@
     note: 'Approved by the owner, 2026-11-08. Loading placeholder drawn from the loaded screen: its data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.',
     knownTitleDecision: 'Loading states with a known title',
     knownTitleOwner: 'Owner 2026-12-17',
-    knownTitleNote: 'Approved by the owner, 2026-12-17. Loading placeholder drawn from the loaded screen: the title already known is shown, with the loaded sidebar for a task, the other data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.'
+    knownTitleNote: 'Approved by the owner, 2026-12-17. Loading placeholder drawn from the loaded screen: the title already known is shown, with the loaded sidebar for a task, the other data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.',
+    knownNameDecision: 'Loading states with a known workflow name',
+    knownNameOwner: 'Owner 2026-12-17',
+    knownNameNote: 'Approved by the owner, 2026-12-17. Loading placeholder drawn from the loaded screen: the workflow name already known is shown in the top bar, the other data regions are shimmering blocks and everything else is the real screen. Reduce Motion: static blocks. Native titlebar and OS controls are browser approximations.'
   };
   // A provisional loading state has no decision yet; its strip says so. No loading state is provisional since the
   // known-title states were approved on 2026-12-17; the strip stays for a future draft.
@@ -34,10 +37,10 @@
   };
   H.loadingStrip = function (decision) {
     if (!decision) return Object.assign({}, H.catalogStrips.loadingProvisional);
-    var strips = H.catalogStrips.loading, known = decision === strips.knownTitleDecision;
+    var strips = H.catalogStrips.loading, known = decision === strips.knownTitleDecision, name = decision === strips.knownNameDecision;
     return {
-      heading: strips.approvedPrefix + ' · ' + decision + ' · ' + (known ? strips.knownTitleOwner : strips.approvedOwner),
-      note: known ? strips.knownTitleNote : decision === 'Sidebar' ? strips.sidebarNote : strips.note
+      heading: strips.approvedPrefix + ' · ' + decision + ' · ' + (known ? strips.knownTitleOwner : name ? strips.knownNameOwner : strips.approvedOwner),
+      note: known ? strips.knownTitleNote : name ? strips.knownNameNote : decision === 'Sidebar' ? strips.sidebarNote : strips.note
     };
   };
 

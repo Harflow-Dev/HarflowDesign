@@ -54,7 +54,10 @@ const LOADING = {
 // parallel-group/loading-minimum was retired on 2026-12-17: its known-title redraw replaced it. The redraw is approved with the
 // known-title decision, keeps the minimum fixes and the spec of the retired state minus the title op (states-titled-loading.js).
 const KNOWN_TITLE_MINIMUM = {
-  'parallel-group/loading-known-title-minimum': { of: 'parallel-group/lanes', base: 'parallel-group/lanes-minimum', fixes: ['sidebar', 'lanes', 'topbar-meta'], spec: 'parallel-group-minimum-known-title' }
+  'parallel-group/loading-known-title-minimum': { of: 'parallel-group/lanes', base: 'parallel-group/lanes-minimum', fixes: ['sidebar', 'lanes', 'topbar-meta'], spec: 'parallel-group-minimum-known-title' },
+  // Approved on 2026-12-17 with the decision "Loading states with a known workflow name"; the unnamed drafts stay.
+  'workflow-editor/loading-known-title-minimum': { of: 'workflow-editor/node-selected', base: 'workflow-editor/node-selected-minimum', fixes: ['sidebar', 'inspector', 'canvas', 'topbar-meta'], spec: 'workflow-editor-minimum-known-title' },
+  'workflow-run/loading-parallel-known-title-minimum': { of: 'workflow-run/parallel', base: 'workflow-run/parallel-minimum', fixes: ['sidebar', 'lanes', 'topbar-meta'], spec: 'workflow-run-parallel-minimum-known-title' }
 };
 
 test('the five minimum window states of the loaded screens are registered, approved and derived from their loaded state', () => {
@@ -401,7 +404,7 @@ test('the catalog applies the template, then the minimum fixes, then the skeleto
 
 test('every minimum draft derives from a static screen: applyMinimum runs only on the static path', () => {
   const drafts = HFV2.registry.families.flatMap(f => f.states.filter(s => s.minimum).map(s => `${f.id}/${s.id}`));
-  assert.equal(drafts.length, 12, 'nine approved drafts of the minimum window decision, two approved with the queued message states and the known-title draft approved on 2026-12-17');
+  assert.equal(drafts.length, 14, 'nine approved drafts of the minimum window decision, two approved with the queued message states, the known-title draft and the two known-workflow-name drafts approved on 2026-12-17');
   for (const route of drafts) {
     const state = HFV2.findState(HFV2.findFamily(route.split('/')[0]), route.split('/')[1]);
     assert.equal(HFV2.describe(state.minimum.of).renderer, null, `${route} derives from ${state.minimum.of}, which has no renderer`);
